@@ -2820,3 +2820,11 @@ section h2 {
     }
 
 }
+
+/* Espacio entre los iconos de redes sociales */
+.footer-iconos {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+}
