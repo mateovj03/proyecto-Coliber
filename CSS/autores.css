@@ -162,7 +162,7 @@
 }
 
 .autores-portada-imagen:hover img {
-    transform: scale(1.035);
+    transform: scale(1.1);
 }
 
 
@@ -321,7 +321,7 @@
 }
 
 .autor-vitrina:hover .autor-destacado-foto img {
-    transform: scale(1.035);
+    transform: scale(1.25);
 }
 
 /* Información de la autora */
@@ -932,3 +932,46 @@
         animation-duration: 0.01ms !important;
     }
  }
+/* Banner principal de autores */
+.autores-banner {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+.autores-banner a {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+}
+
+.autores-banner img {
+    display: block;
+    width: 100%;
+    height: 72vh;
+    object-fit: fill;
+    margin: 0;
+}
+/* Banner final de autores */
+.banner-final-autores {
+    width: 100%;
+    padding: 10px 0 40px;
+}
+
+.banner-final-autores a {
+    display: block;
+    width: 100%;
+}
+
+.banner-final-autores img {
+    display: block;
+    width: 88%;
+    height: auto;
+    margin: 0 auto;
+}
