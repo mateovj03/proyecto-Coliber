@@ -19,57 +19,56 @@
 <body>
 
 
+
     <!-- Encabezado -->
 
-    <header>
+ <header class="admin-header">
+    <div class="admin-header-contenido">
 
-        <!-- Barra superior -->
+        <a href="inicioAdministrador.html" class="admin-logo">
+            <img src="../../IMG/logo.png" alt="Logo Coliber">
+        </a>
 
-        <div class="barra-superior">
-
-            <a href="#inicio" class="logo">
-                <img src="../../IMG/logo.png" alt="Logo Coliber">
-            </a>
-
-
-            <div class="acciones-superiores">
-
-                <a href="#login" class="btn-nav usuario">
-                    <i class="bi bi-person-circle"></i>
-                    <span>Mi perfil</span>
-                </a>
-
-            </div>
-
-        </div>
-
-        <!-- Menú principal -->
-
-        <nav class="menu-principal">
+        <nav class="admin-menu" aria-label="Navegación principal">
 
             <a href="inicioAdministrador.html" class="activo">
+                <i class="bi bi-house-door-fill"></i>
                 <span>Inicio</span>
             </a>
 
             <a href="productos.html">
+                <i class="bi bi-bag"></i>
                 <span>Productos</span>
             </a>
 
             <a href="pedidos.html">
+                <i class="bi bi-clipboard-check"></i>
                 <span>Pedidos</span>
             </a>
 
             <a href="inventario.html">
+                <i class="bi bi-box-seam"></i>
                 <span>Inventario</span>
             </a>
 
             <a href="usuarios.html">
+                <i class="bi bi-people-fill"></i>
                 <span>Usuarios</span>
             </a>
 
         </nav>
 
-    </header>
+        <div class="admin-header-acciones">
+
+            <a href="#login" class="admin-perfil">
+                <i class="bi bi-person-circle"></i>
+                <span>Mi perfil</span>
+            </a>
+
+        </div>
+
+    </div>
+</header>
 
     <main class="admin-inicio">
         <div class="admin-contenido">
