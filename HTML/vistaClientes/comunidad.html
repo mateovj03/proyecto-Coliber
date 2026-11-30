@@ -21,6 +21,7 @@
     <header class="encabezado-coliber">
 
         <!-- Primera fila: logo, buscador, usuario y carrito -->
+
         <div class="barra-superior">
 
             <a href="#inicio" class="logo">
@@ -108,7 +109,7 @@
 
         <section id="hero-comunidad">
 
-            <img src="../../IMG/Banner Comunidad.png" alt="Banner Comunidad" class="banner-comunidad">
+            <img src="../../IMG/Comunidad de Lectores Coliber.png" alt="Banner Comunidad" class="banner-comunidad">
 
 
         </section>
@@ -198,129 +199,55 @@
 
                 </div>
 
-                <!-- Feed Central -->
-                <div class="col-12 col-lg-6">
+                
+               <!-- Feed Central -->
+                
+    <div class="col-12 col-lg-6">
 
-                    <section class="feed-comunidad">
+                <!-- Crear publicación -->
+                <section class="crear-publicacion card p-3 mb-4">
 
-                        <article class="publicacion">
+                    <h4>
+                        <i class="bi bi-pencil-square"></i>
+                        Crear publicación
+                    </h4>
 
-                            <div class="publicacion-header">
+                    <form id="form-publicacion">
 
-                                <img src="../../IMG/user1.jpg" alt="Usuario">
+                        <input
+                            type="text"
+                            id="titulo-publicacion"
+                            class="form-control mb-3"
+                            placeholder="Título de tu publicación"
+                            required>
 
-                                <div>
+                        <textarea
+                            id="contenido-publicacion"
+                            class="form-control mb-3"
+                            rows="4"
+                            placeholder="¿Qué estás leyendo o recomendando?"
+                            required></textarea>
 
-                                    <h3>Daniela S.</h3>
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100">
 
-                                    <span>Hace 2 horas</span>
+                            Publicar
 
-                                </div>
+                        </button>
 
-                            </div>
+                    </form>
 
-                            <h4>
-                                Acabo de terminar
-                                <em>Cien años de soledad</em>
-                            </h4>
+                </section>
 
-                            <p>
-                                Qué obra tan increíble.
-                                ¿Qué otro libro me recomiendan
-                                que tenga un estilo similar?
-                            </p>
+                <!-- Feed dinámico -->
+                <section
+                    class="feed-comunidad"
+                    id="feed-comunidad">
 
-                            <div class="acciones-post">
+                </section>
 
-                                <button>❤️ 24</button>
-
-                                <button>💬 9</button>
-
-                                <button>🔖 Guardar</button>
-
-                            </div>
-
-                        </article>
-
-                        <article class="publicacion">
-
-                            <div class="publicacion-header">
-
-                                <img src="../../IMG/user2.jpg" alt="Usuario">
-
-                                <div>
-
-                                    <h3>Luis R.</h3>
-
-                                    <span>Hace 5 horas</span>
-
-                                </div>
-
-                            </div>
-
-                            <h4>
-                                Mundos que te atrapan
-                            </h4>
-
-                            <p>
-                                Recomiendo totalmente la saga
-                                Mistborn. Una lectura increíble
-                                para quienes aman la fantasía.
-                            </p>
-
-                            <div class="acciones-post">
-
-                                <button>❤️ 18</button>
-
-                                <button>💬 12</button>
-
-                                <button>🔖 Guardar</button>
-
-                            </div>
-
-                        </article>
-
-                        <article class="publicacion">
-
-                            <div class="publicacion-header">
-
-                                <img src="../../IMG/user3.jpg" alt="Usuario">
-
-                                <div>
-
-                                    <h3>María T.</h3>
-
-                                    <span>Hace 1 día</span>
-
-                                </div>
-
-                            </div>
-
-                            <h4>
-                                ¡Nuevo Club de Lectura!
-                            </h4>
-
-                            <p>
-                                Este mes estaremos leyendo
-                                Mujercitas. Todos son bienvenidos
-                                a compartir sus opiniones.
-                            </p>
-
-                            <div class="acciones-post">
-
-                                <button>❤️ 36</button>
-
-                                <button>💬 15</button>
-
-                                <button>🔖 Guardar</button>
-
-                            </div>
-
-                        </article>
-
-                    </section>
-
-                </div>
+            </div>     
 
                 <!-- PANEL DERECHO -->
                 <div class="col-12 col-lg-3">
@@ -361,11 +288,11 @@
 
                             <ul>
 
-                                <li>🥇 AnaGamer_21</li>
+                                <li>🥇 Ana Alvarado </li>
 
-                                <li>🥈 LibroLover</li>
+                                <li>🥈 Profe Nath </li>
 
-                                <li>🥉 CarlitosLee</li>
+                                <li>🥉 Sr. Papitas </li>
 
                             </ul>
 
@@ -382,7 +309,7 @@
                             </h3>
 
                             <p>
-                                15 de Noviembre
+                                15 de diciembre
                             </p>
 
                             <p>
@@ -397,6 +324,46 @@
 
                         </div>
 
+                    <div class="estadisticas-comunidad">
+
+                        <h3>
+
+                            <i class="bi bi-graph-up"></i>
+
+                            Actividad
+
+                        </h3>
+
+                        <div class="dato-comunidad">
+
+                            <i class="bi bi-journal-richtext"></i>
+
+                            <div>
+
+                                <strong id="total-publicaciones">0</strong>
+
+                                <span>Publicaciones</span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="dato-comunidad">
+
+                            <i class="bi bi-book-half"></i>
+
+                            <div>
+
+                                <strong>4</strong>
+
+                                <span>Clubes activos</span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
                     </aside>
 
                 </div>
@@ -408,6 +375,7 @@
         </section>
 
         <!-- Clubes -->
+
         <section class="clubes-lectura">
 
             <div class="container">
@@ -420,33 +388,81 @@
 
                     <article class="club">
 
+                        <img src="../../IMG/ClubRomance.png"
+                            alt="Club de Lectura Romance">
+
                         <h3>Romance</h3>
 
-                        <p>320 miembros</p>
+                        <p>
+                            <span id="club-romance">320</span>
+                            miembros
+                        </p>
+
+                        <button
+                            class="btn btn-outline-primary btn-sm unirse-club"
+                            data-club="romance">
+
+                            Unirme
+
+                        </button>
 
                     </article>
 
                     <article class="club">
+
+                    <img src="../../IMG/ClubFantasia.png" 
+                         alt="Club de Lectura Fantasía" >
 
                         <h3>Fantasía</h3>
 
-                        <p>410 miembros</p>
+                        <p>
+                            <span id="club-fantasia">410</span>
+                            miembros
+                        </p>
+
+                         <button
+                            class="btn btn-outline-primary btn-sm unirse-club"
+                            data-club="fantasia">
+                            Unirme
+                        </button>
 
                     </article>
 
                     <article class="club">
+
+                    <img src="../../IMG/ClubTerror.png" alt="Club de Lectura Terror" >
 
                         <h3>Terror</h3>
 
-                        <p>190 miembros</p>
+                        <p>
+                            <span id="club-terror">190</span>
+                            miembros
+                        </p>
+
+                         <button
+                            class="btn btn-outline-primary btn-sm unirse-club"
+                            data-club="terror">
+                            Unirme
+                        </button>
 
                     </article>
 
                     <article class="club">
+                        
+                    <img src="../../IMG/ClubCiencia.png" alt="Club de Lectura Ciencia Ficción" >
 
                         <h3>Ciencia Ficción</h3>
 
-                        <p>270 miembros</p>
+                        <p>
+                            <span id="club-ciencia">270</span>
+                            miembros
+                        </p>
+
+                         <button
+                            class="btn btn-outline-primary btn-sm unirse-club"
+                            data-club="ciencia">
+                            Unirme
+                        </button>
 
                     </article>
 
@@ -483,36 +499,15 @@
                     </a>
 
                 </div>
-
-                <div class="estadistica">
-
-                    <i class="bi bi-journal-richtext"></i>
-
-                    <strong>352</strong>
-
-                    <span>Publicaciones este mes</span>
-
-                </div>
-
-                <div class="estadistica">
-
-                    <i class="bi bi-book-half"></i>
-
-                    <strong>6</strong>
-
-                    <span>Clubes de lectura</span>
-
-                </div>
-
-
-
-
             </div>
+        </div>
+    </section>
 
-            </div>
-        </section>
+
     </main>
+
     <!-- Modal carrito offcanvas.  -->
+
     <aside class="offcanvas offcanvas-end rovent-cart" data-bs-scroll="true" tabindex="-1" id="offcanvasWithBothOptions"
         aria-labelledby="offcanvasWithBothOptionsLabel">
         <div class="offcanvas-header">
@@ -551,6 +546,7 @@
         <div class="offcanvas-header">
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
         </div>
+
         <!-- panel 1 de inicio de sesion  -->
 
         <div id="panel-principal" class="auth-panel">
@@ -679,8 +675,6 @@
                             especial.
                         </div>
                     </div>
-
-
 
                     <div class="mb-3">
                         <label for="reg-confirm-password" class="form-label">
@@ -859,6 +853,7 @@
     <script type="module" src="../../JS/unete.js"></script>
     <script src="../../JS/inicio-sesion.js" defer></script>
     <script type="module" src="../../JS/firebase-auth.js"></script>
+    <script src="../../JS/comunidad.js"></script>
 
 
 </body>

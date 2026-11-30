@@ -2749,6 +2749,26 @@ section h2 {
     color: #666;
 }
 
+.club img {
+    width: 150px;   
+    height: auto;   
+    display: block;
+    margin: 0 auto 15px;
+}
+
+.club .btn {
+    background: #4a2c73;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 20px;
+}
+
+.club .btn:hover {
+    background: #603a96;
+    transform: scale(1.05);
+}
+
 /* Cuenta Final*/ 
 
 .cta-card {
@@ -2827,4 +2847,186 @@ section h2 {
     align-items: center;
     gap: 14px;
     margin-top: 12px;
+}
+
+.comentarios {
+
+    margin-top: 15px;
+
+    padding: 15px;
+
+    background: #f8f4ef;
+
+    border-radius: 12px;
+
+}
+
+.comentario-item {
+
+    background: white;
+
+    padding: 10px;
+
+    border-radius: 10px;
+
+    margin-bottom: 8px;
+
+    border: 1px solid #ece3d8;
+
+}
+
+/*--- Crear publicación ---*/
+
+.crear-publicacion {
+
+    background: white;
+
+    border: 1px solid #ece3d8;
+
+    border-radius: 20px;
+
+}
+
+.crear-publicacion h4 {
+
+    color: #4a2c73;
+
+    font-weight: 700;
+
+}
+
+/* Inputs */
+
+.crear-publicacion .form-control {
+
+    border: 1px solid #e4d8ca;
+
+    border-radius: 12px;
+
+    background: #fffaf7;
+
+}
+
+.crear-publicacion .form-control:focus {
+
+    border-color: #7046c1;
+
+    box-shadow: 0 0 0 0.2rem rgba(112, 70, 193, 0.15);
+
+}
+
+/* Botón publicar */
+
+.crear-publicacion .btn-primary {
+
+    background: #7046c1;
+
+    border: none;
+
+    border-radius: 12px;
+
+    font-weight: 600;
+
+}
+
+.crear-publicacion .btn-primary:hover {
+
+    background: #5d3ba1;
+
+}
+
+/* --- Comentarios --- */
+
+.comentarios .btn-primary {
+
+    background: #7046c1;
+
+    border: none;
+
+    border-radius: 10px;
+
+    padding: 8px 16px;
+
+}
+
+.comentarios .btn-primary:hover {
+
+    background: #5d3ba1;
+
+}
+
+/* --- Actividad comunidad --- */
+
+.estadisticas-comunidad {
+
+    background: white;
+
+    border: 1px solid #ece3d8;
+
+    border-radius: 20px;
+
+    padding: 25px;
+
+}
+
+.estadisticas-comunidad h3 {
+
+    color: #4a2c73;
+
+    margin-bottom: 20px;
+
+}
+
+.dato-comunidad {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid #f2ebe2;
+
+}
+
+.dato-comunidad:last-child {
+
+    border-bottom: none;
+
+}
+
+.dato-comunidad i {
+
+    font-size: 1.8rem;
+
+    color: #7046c1;
+
+}
+
+.dato-comunidad strong {
+
+    display: block;
+
+    color: #4a2c73;
+
+    font-size: 1.2rem;
+
+}
+
+.dato-comunidad span {
+
+    color: #666;
+
+    font-size: .9rem;
+
+}
+
+.club-unido{
+
+    background: #28a745 !important;
+
+    color: white !important;
+
 }
