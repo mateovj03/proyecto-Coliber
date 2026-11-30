@@ -643,3 +643,375 @@ img.admin-portada {
 .admin-enlace:hover {
     color: var(--morado);
 }
+/* FONDO VECTORIAL PARA VISTAS DE ADMINISTRADOR */
+.administracion-productos,
+.admin-inicio,
+.administracion-inventario,
+.vista-usuarios,
+main.vista-admin {
+    position: relative;
+    min-height: calc(100vh - 210px);
+    padding: 32px 24px 64px;
+    background-color: #fafbfc;
+    background-repeat: no-repeat;
+    background-position: center top;
+    background-attachment: fixed;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='gTopL' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2329BBAF' stop-opacity='0.22'/%3E%3Cstop offset='100%25' stop-color='%235DBA44' stop-opacity='0.04'/%3E%3C/linearGradient%3E%3ClinearGradient id='gTopR' x1='100%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23BB52C2' stop-opacity='0.16'/%3E%3Cstop offset='100%25' stop-color='%232A2C8F' stop-opacity='0.03'/%3E%3C/linearGradient%3E%3ClinearGradient id='gBotL' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2329BBAF' stop-opacity='0.28'/%3E%3Cstop offset='60%25' stop-color='%232A2C8F' stop-opacity='0.09'/%3E%3Cstop offset='100%25' stop-color='%2329BBAF' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='gBotR' x1='100%25' y1='100%25' x2='0%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23BB52C2' stop-opacity='0.25'/%3E%3Cstop offset='60%25' stop-color='%232A2C8F' stop-opacity='0.08'/%3E%3Cstop offset='100%25' stop-color='%23BB52C2' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpattern id='dots' width='18' height='18' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='3' cy='3' r='1.8' fill='%232A2C8F' fill-opacity='0.11'/%3E%3C/pattern%3E%3C/defs%3E%3C!-- Onda superior izquierda --%3E%3Cpath d='M0,0 L760,0 C620,160 440,260 220,250 C110,245 45,275 0,310 Z' fill='url(%23gTopL)'/%3E%3C!-- Onda superior derecha --%3E%3Cpath d='M1440,0 L720,0 C880,140 1080,230 1300,200 C1365,190 1410,175 1440,160 Z' fill='url(%23gTopR)'/%3E%3C!-- Lineas curvas decorativas --%3E%3Cpath d='M-20,240 C260,340 520,130 860,210 C1120,270 1300,190 1460,130' fill='none' stroke='%2329BBAF' stroke-opacity='0.20' stroke-width='1.5'/%3E%3Cpath d='M-20,760 C280,640 540,830 880,740 C1140,670 1310,760 1460,820' fill='none' stroke='%23BB52C2' stroke-opacity='0.18' stroke-width='1.5'/%3E%3C!-- Bloque de puntos izquierdo y derecho --%3E%3Crect x='24' y='340' width='145' height='185' fill='url(%23dots)'/%3E%3Crect x='1271' y='340' width='145' height='185' fill='url(%23dots)'/%3E%3C!-- Ondas inferiores --%3E%3Cpath d='M0,900 L0,610 C190,630 340,740 560,770 C740,795 880,730 1040,900 Z' fill='url(%23gBotL)'/%3E%3Cpath d='M1440,900 L1440,560 C1260,590 1120,720 880,760 C680,795 520,740 360,900 Z' fill='url(%23gBotR)'/%3E%3C/svg%3E");
+}
+
+.vista-productos,
+.admin-contenido {
+    position: relative;
+    z-index: 1;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* HEADER ADMINISTRADOR COLIBER */
+
+header.admin-header {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    padding: 6px 0;
+    border-bottom: 3px solid transparent;
+border-image: linear-gradient(
+    90deg,
+     #08866D
+) 1;
+    Bckground: #F8FAFC;
+    box-shadow: 0 5px 18px rgba(42, 44, 143, 0.06);
+    background: #FFFFFF;
+}
+
+.admin-header-contenido {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 28px;
+    width: calc(100% - 48px);
+    max-width: 1600px;
+    min-height: 100px;
+    margin: 0 auto;
+}
+
+.admin-logo img {
+    display: block;
+    width: 300px;
+    max-height: 120px;
+    object-fit: contain;
+}
+
+.admin-menu {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.admin-menu a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 6px 18px;
+    border-radius: 26px;
+    color: var(--azul);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .2s ease, color .2s ease;
+}
+
+.admin-menu a i {
+    font-size: 17px;
+}
+
+.admin-menu a:hover {
+    background: rgba(41, 187, 175, 0.12);
+    color: var(--azul);
+}
+
+.admin-menu a.activo {
+    background: transparent;
+    color: var(--azul);
+    box-shadow: none;
+}
+
+.admin-menu a.activo:hover {
+    background: rgba(41, 187, 175, 0.12);
+    color: var(--azul);
+    box-shadow: none;
+}
+
+/* ACCIONES DEL ADMINISTRADOR */
+
+.admin-header-acciones {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    padding-left: 22px;
+}
+
+.admin-rol {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 22px;
+    background: rgba(187, 82, 194, 0.13);
+    color: var(--morado);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.admin-perfil {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 9px 18px;
+    border: 1px solid #C7DDF5;
+    border-radius: 24px;
+    background: #DCEBFA;
+    color: #2A2C8F;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(42, 44, 143, 0.08);
+    transition: all 0.3s ease;
+}
+
+.admin-perfil i {
+    font-size: 18px;
+}
+
+.admin-perfil:hover,
+.admin-perfil:focus {
+    background: #C7DDF5;
+    border-color: #A9C9ED;
+    color: #2A2C8F;
+    box-shadow: 0 4px 14px rgba(42, 44, 143, 0.14);
+}
+/* TABLET */
+
+@media (max-width: 1100px) {
+    .admin-header-contenido {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 0;
+    }
+.admin-menu {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    gap: 200px;
+    min-width: 0;
+}
+
+    .admin-header-acciones {
+        margin-left: auto;
+    }
+}
+
+/* CELULARES */
+
+@media (max-width: 576px) {
+    .admin-header-contenido {
+        width: calc(100% - 28px);
+    }
+
+    .admin-logo img {
+        width: 155px;
+        max-height: 55px;
+    }
+
+    .admin-header-acciones {
+        gap: 7px;
+        padding-left: 0;
+        border-left: none;
+    }
+
+    .admin-rol {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .admin-perfil {
+        min-height: 40px;
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+
+    .admin-menu {
+        gap: 5px;
+    }
+
+    .admin-menu a {
+        min-height: 40px;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+
+    .admin-menu a i {
+        font-size: 15px;
+    }
+}
+/* Separación del menú del administrador */
+header.admin-header .admin-menu {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 32px !important;
+}
+
+header.admin-header .admin-menu a {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0 8px;
+}
+.admin-menu {
+    display: flex;
+    flex: 1;
+    justify-content: center !important;
+    align-items: center;
+    gap: 24px !important;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.admin-menu a {
+    position: relative;
+}
+
+.admin-menu a:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -13px;
+    height: 25px;
+    width: 1px;
+    background: rgba(42, 44, 143, 0.25);
+}
+header.admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+header.admin-header .admin-header-contenido {
+    position: relative;
+}
+
+header.admin-header .admin-menu {
+    position: static;
+    transform: none;
+    width: auto;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px !important;
+}
+header.admin-header .admin-header-acciones {
+    margin-right: 58px;
+}
+/* Ajustes visuales del Hero del administrador */
+.admin-inicio .admin-presentacion {
+    min-height: 150px;
+    padding: 18px 28px;
+    gap: 14px;
+}
+.admin-demostracion {
+    padding: 10px 18px;
+    border: 1px solid rgba(41, 187, 175, 0.25);
+    border-radius: 22px;
+    background: rgba(41, 187, 175, 0.12);
+    color: var(--verde-oscuro);
+    font-size: 14px;
+    font-weight: 700;
+}
+@media (max-width: 900px) {
+    .admin-header-contenido {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .admin-logo {
+        margin: 0 auto;
+    }
+
+    header.admin-header .admin-menu {
+        order: 3;
+        flex-basis: 100%;
+        gap: 6px !important;
+    }
+
+    header.admin-header .admin-header-acciones {
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    .admin-menu a {
+        margin: 0;
+        padding: 8px 10px;
+    }
+
+    .admin-menu a:not(:last-child)::after {
+        display: none;
+    }
+}
+@media (max-width: 900px) {
+    header.admin-header .admin-header-contenido {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 12px !important;
+    }
+
+    header.admin-header .admin-logo {
+        order: 1 !important;
+        margin: 0 !important;
+    }
+
+    header.admin-header .admin-header-acciones {
+        order: 2 !important;
+        margin: 0 !important;
+    }
+
+    header.admin-header .admin-menu {
+        order: 3 !important;
+        position: static !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        gap: 8px !important;
+        transform: none !important;
+    }
+
+    header.admin-header .admin-menu a {
+        display: flex !important;
+        justify-content: center !important;
+        width: 100% !important;
+        max-width: 320px !important;
+        margin: 0 !important;
+    }
+
+    header.admin-header .admin-menu a::after {
+        display: none !important;
+    }
+}

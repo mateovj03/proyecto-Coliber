@@ -113,41 +113,17 @@
 
     <main class="pagina-autores">
 
-        <!-- Portada principal -->
-        <section class="autores-portada">
 
-            <div class="autores-portada-contenido">
+<!-- Banner principal de autores -->
+<section class="autores-banner">
 
-                <span class="autores-etiqueta">
-                    COLECCIÓN COLIBER
-                </span>
+    <a href="#galeria-autores" aria-label="Explora nuestros autores">
+        <img src="../../IMG/Banner inicio autores.jpg"
+             alt="Colección Coliber: Autores que dan vida a las historias"
+             fetchpriority="high">
+    </a>
 
-                <h1>
-                    Autores que dan vida
-                    <span>a las historias</span>
-                </h1>
-
-                <p>
-                    Detrás de cada libro existe una voz,
-                    una imaginación y una historia que
-                    merece ser descubierta.
-                </p>
-
-                <a href="#galeria-autores" class="autores-boton">
-                    Explora nuestros autores
-                    <i class="bi bi-chevron-right"></i>
-                </a>
-
-            </div>
-
-            <div class="autores-portada-imagen">
-
-                <img src="../../IMG/2libro-abierto-autores.jpg" alt="Libro abierto en una biblioteca"
-                    fetchpriority="high">
-
-            </div>
-
-        </section>
+</section>
 
 
         <!-- Vitrina de la autora destacada -->
@@ -343,79 +319,50 @@
             </div>
 
         </section>
+<!-- Banner final de autores -->
+<section class="banner-final-autores">
+    <a href="contacto.html" aria-label="Únete a la comunidad de autores de Coliber">
+        <img src="../../IMG/Banner final autores.jpg"
+             alt="Únete a la comunidad de autores de Coliber">
+    </a>
+</section>
 
+</main>
 
-        <!-- Invitación para escritores -->
-        <section class="invitacion-autores">
-
-
-<div class="invitacion-imagen">
-    <img src="../../IMG/pluma-autores.png"
-         alt="Pluma escribiendo Coliber junto a un libro abierto">
-</div>
-
-
-            <div class="invitacion-contenido">
-
-                <h2>
-                    ¿Eres escritor y quieres compartir tus
-                    <em>historias?</em>
-                </h2>
-
-                <p>
-                    Conoce cómo formar parte de la comunidad
-                    de autores de Coliber.
-                </p>
-
-            </div>
-
-            <a href="contacto.html" class="invitacion-boton">
-                Únete a Coliber
-                <i class="bi bi-chevron-right"></i>
-            </a>
-
-        </section>
-
-    </main>
-<!-- Modal carrito offcanvas.  -->
-    <aside class="offcanvas offcanvas-end rovent-cart" data-bs-scroll="true" tabindex="-1" id="offcanvasWithBothOptions"
-        aria-labelledby="offcanvasWithBothOptionsLabel">
-        <div class="offcanvas-header">
-            <div>
-                <h2 class="offcanvas-title h4 mb-1" id="offcanvasWithBothOptionsLabel">
-                    <i class="bi bi-cart3 cart-header-icon" aria-hidden="true"></i>Mi Carrito
-                </h2>
-                <span>Productos</span>
-            </div>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar carrito"></button>
+<!-- Modal carrito offcanvas -->
+<aside class="offcanvas offcanvas-end rovent-cart" data-bs-scroll="true" tabindex="-1"
+    id="offcanvasWithBothOptions" aria-labelledby="offcanvasWithBothOptionsLabel">
+    <div class="offcanvas-header">
+        <div>
+            <h2 class="offcanvas-title h4 mb-1" id="offcanvasWithBothOptionsLabel">
+                <i class="bi bi-cart3 cart-header-icon" aria-hidden="true"></i>Mi Carrito
+            </h2>
+            <span>Productos</span>
         </div>
-        <div class="offcanvas-body cart-items" id="cart-items" aria-live="polite">
-            
-        </div>
-        <div class="cart-footer">
-            <div class="cart-subtotal">
-                <span>Subtotal</span>
-                <strong id="cart-total">$0</strong>
-            </div>
-            <div class="text-center my-2">
-                <small class="text-muted">🚚 Envío disponible a todo Colombia</small>
-            </div>
-            <button class="btn w-100" id="clear-cart-btn" type="button">
-                Vaciar carrito
-            </button>
-            <button class="btn btn-rovent-checkout w-100" id="checkout-btn" type="button">
-                Finalizar compra
-            </button>
-        </div>
-    </aside>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar carrito"></button>
+    </div>
+    <div class="offcanvas-body cart-items" id="cart-items" aria-live="polite">
 
-    <!-- modal unete -->
-
-    <aside class="offcanvas offcanvas-end rovent-cart" data-bs-scroll="true" tabindex="-1"
-        id="offcanvasUnete" aria-label="Mi cuenta">
-        <div class="offcanvas-header">
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="cart-footer">
+        <div class="cart-subtotal">
+            <span>Subtotal</span>
+            <strong id="cart-total">$0</strong>
         </div>
+        <div class="text-center my-2">
+            <small class="text-muted">Envío disponible a todo Colombia</small>
+        </div>
+        <button class="btn w-100" id="clear-cart-btn" type="button">
+            Vaciar carrito
+        </button>
+        <button class="btn btn-rovent-checkout w-100" id="checkout-btn" type="button">
+            Finalizar compra
+        </button>
+    </div>
+</aside>
+
+<aside class="offcanvas offcanvas-end rovent-cart" data-bs-scroll="true" tabindex="-1"
+    id="offcanvasUnete" aria-label="Mi cuenta">
         <!-- panel 1 de inicio de sesion  -->
 
         <div id="panel-principal" class="auth-panel">
