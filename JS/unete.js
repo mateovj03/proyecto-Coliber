@@ -72,8 +72,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const estabaOculta = campoPassword.type === "password";
             campoPassword.type = estabaOculta ? "text" : "password";
 
-            icono.classList.toggle("bi-eye", !estabaOculta);
-            icono.classList.toggle("bi-eye-slash", estabaOculta);
+            icono.classList.toggle("bi-eye", estabaOculta);
+            icono.classList.toggle("bi-eye-slash", !estabaOculta);
 
             btn.setAttribute("aria-pressed", String(estabaOculta));
             btn.setAttribute(
@@ -206,6 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+
 });
 
 //REGISTRATE

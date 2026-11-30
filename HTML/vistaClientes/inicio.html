@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="../../CSS/chatbot.css"> <!-- Estilos Chat bot -->
     <link rel="stylesheet" href="../../CSS/vistaClientes/carrito.css">
     <link rel="stylesheet" href="../../CSS/vistaClientes/unete.css">
-
 </head>
 
 <body>
@@ -360,7 +359,7 @@
                 Vaciar carrito
             </button>
             <button class="btn btn-rovent-checkout w-100" id="checkout-btn" type="button">
-                Finalizar compra
+               <a href="resumenCompra.html">Finalizar compra</a> 
             </button>
         </div>
     </aside>
@@ -492,7 +491,7 @@
                                 aria-describedby="reg-password-help reg-password-error" required>
                             <button type="button" class="toggle-password-btn" data-target="reg-password"
                                 aria-label="Mostrar contraseña" aria-pressed="false">
-                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                <i class="bi bi-eye-slash" aria-hidden="true"></i>
                             </button>
                         </div>
                         <div class="invalid-feedback" id="reg-password-error">
@@ -516,7 +515,7 @@
                                 autocomplete="new-password" required>
                             <button type="button" class="toggle-password-btn" data-target="reg-confirm-password"
                                 aria-label="Mostrar contraseña" aria-pressed="false">
-                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                <i class="bi bi-eye-slash" aria-hidden="true"></i>
                             </button>
                         </div>
                         <div class="invalid-feedback" id="reg-confirm-password-error">
@@ -684,7 +683,6 @@
     <script type="module" src="../../JS/unete.js"></script>
     <script src="../../JS/inicio-sesion.js" defer></script>
     <script type="module" src="../../JS/firebase-auth.js"></script>
-
 
 </body>
 

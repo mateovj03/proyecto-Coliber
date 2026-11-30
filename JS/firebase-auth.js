@@ -70,6 +70,11 @@ if (googleBtn) {
                 "usuarioUID",
                 user.uid
             );
+            localStorage.setItem("usuarioNombre", user.displayName);
+            localStorage.setItem("usuarioCorreo", user.email);
+            localStorage.setItem("usuarioFoto", user.photoURL);
+            localStorage.setItem("usuarioUID", user.uid);
+            window.actualizarUsuarioNav();
 
             alert(`Bienvenido ${user.displayName}`);
 
