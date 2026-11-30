@@ -36,6 +36,7 @@ if (googleBtn) {
             localStorage.setItem("usuarioCorreo", user.email);
             localStorage.setItem("usuarioFoto", user.photoURL);
             localStorage.setItem("usuarioUID", user.uid);
+            window.actualizarUsuarioNav();
 
             alert(`Bienvenido ${user.displayName}`);
 
@@ -54,37 +55,3 @@ if (googleBtn) {
     });
 
 }
-
-// Apartado para que solo salga el primer nombre del usuario y no el nombre completo.
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    const nombreCompleto = localStorage.getItem("usuarioNombre");
-    const foto = localStorage.getItem("usuarioFoto");
-
-    if (nombreCompleto) {
-
-        const primerNombre = nombreCompleto.split(" ")[0];
-
-        const textoUsuario = document.querySelector(".usuario span");
-
-        if (textoUsuario) {
-            textoUsuario.textContent = primerNombre;
-        }
-
-        const fotoUsuario = document.getElementById("foto-usuario");
-        const iconoUsuario = document.getElementById("icono-usuario");
-
-        if (fotoUsuario && foto) {
-
-            fotoUsuario.src = foto;
-
-            fotoUsuario.classList.remove("d-none");
-
-            if (iconoUsuario) {
-                iconoUsuario.style.display = "none";
-            }
-        }
-    }
-
-});
