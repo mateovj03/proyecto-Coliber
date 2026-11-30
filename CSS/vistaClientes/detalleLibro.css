@@ -1,0 +1,256 @@
+.detalle-contenedor {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 24px 28px 56px;
+}
+
+.detalle-ruta {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    color: #64748b;
+}
+
+.detalle-ruta a {
+    color: var(--verde-oscuro);
+    text-decoration: none;
+}
+
+.detalle-ruta a:hover { text-decoration: underline; }
+
+.detalle-libro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(28px, 3vw, 48px);
+    align-items: start;
+}
+
+.detalle-libro[hidden],
+.detalle-no-encontrado[hidden] { display: none; }
+
+.detalle-imagen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 500px;
+    padding: 30px;
+    border-radius: 18px;
+    background: #edf2f7;
+}
+
+.detalle-imagen img {
+    display: block;
+    max-width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(26, 43, 78, 0.16);
+}
+
+.detalle-sin-imagen {
+    display: grid;
+    place-items: center;
+    width: 260px;
+    max-width: 100%;
+    height: 380px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, var(--azul), var(--verde-oscuro));
+    color: white;
+    font-size: 70px;
+    font-weight: 700;
+}
+
+.detalle-informacion {
+    padding: 8px 0;
+    color: #283449;
+}
+
+.detalle-favorito {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border: 1px solid #dce4ed;
+    border-radius: 50%;
+    background: white;
+    color: var(--azul);
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.detalle-favorito[aria-pressed="true"] {
+    border-color: #e55378;
+    background: #fff0f4;
+    color: #d92d5b;
+}
+
+.detalle-favorito:focus-visible {
+    outline: 3px solid var(--verde-principal);
+    outline-offset: 3px;
+}
+
+.detalle-informacion h1 {
+    margin: 0 0 12px;
+    color: var(--azul);
+    font-size: clamp(30px, 4vw, 42px);
+}
+
+.detalle-precio-favorito {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 44px auto;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 6px;
+    margin: 12px 0;
+}
+
+.detalle-precio {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    color: #1f2937;
+    font-size: 32px;
+}
+
+.detalle-favorito {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+}
+
+.detalle-condicion {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    padding: 3px 10px;
+    border: 1px solid #c8d4f3;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: var(--azul);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.detalle-condicion.usado {
+    border-color: #e6d5b3;
+    background: #fff6e8;
+    color: #875a13;
+}
+
+.detalle-stock {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+    color: var(--verde-oscuro);
+    font-weight: 700;
+}
+
+.detalle-stock.agotado { color: #b33b55; }
+
+.detalle-compra { margin: 18px 0 26px; }
+.detalle-compra-principal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 148px;
+    gap: 14px;
+    align-items: stretch;
+}
+.detalle-cantidad-control {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
+    min-height: 48px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #f5f6f8;
+}
+.detalle-cantidad-control button {
+    border: 0;
+    background: transparent;
+    color: var(--azul);
+    font-size: 22px;
+    cursor: pointer;
+}
+.detalle-cantidad-control button:not(:disabled):hover { background: #e7e9f5; }
+.detalle-cantidad-control button:disabled { color: #a0a8b4; cursor: not-allowed; }
+.detalle-cantidad-control button:focus-visible { outline: 2px solid var(--verde-principal); outline-offset: -3px; }
+#detalle-cantidad {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: white;
+    color: #283449;
+    text-align: center;
+    font-weight: 700;
+    appearance: textfield;
+}
+#detalle-cantidad::-webkit-outer-spin-button,
+#detalle-cantidad::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
+#detalle-cantidad:focus-visible { outline: 2px solid var(--verde-principal); outline-offset: -2px; }
+.detalle-comprar {
+    width: 100%;
+    padding: 13px 20px;
+    border: 1px solid var(--azul);
+    border-radius: 24px;
+    background: white;
+    color: var(--azul);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.detalle-comprar:not(:disabled):hover { background: #eef0ff; }
+.detalle-comprar-ahora { margin-top: 12px; background: var(--azul); color: white; }
+.detalle-comprar-ahora:not(:disabled):hover { background: #1f216e; }
+.detalle-comprar:disabled { border-color: #9ca3af; background: #9ca3af; color: white; cursor: not-allowed; }
+.detalle-comprar:focus-visible { outline: 3px solid var(--verde-principal); outline-offset: 3px; }
+
+.detalle-ficha {
+    padding-top: 24px;
+    border-top: 1px solid #dce4ed;
+}
+
+.detalle-ficha h2 {
+    margin: 0 0 12px;
+    color: var(--azul);
+    font-size: 20px;
+}
+
+.detalle-ficha p {
+    margin-bottom: 26px;
+    line-height: 1.6;
+}
+
+.detalle-ficha dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0 0 22px; }
+.detalle-ficha dl > div { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid #e4eaf0; }
+.detalle-ficha dt { min-width: 100px; }
+.detalle-ficha dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+
+.detalle-no-encontrado {
+    padding: 70px 20px;
+    border-radius: 18px;
+    background: white;
+    text-align: center;
+}
+
+.detalle-no-encontrado > i { color: var(--verde-principal); font-size: 44px; }
+.detalle-no-encontrado h1 { color: var(--azul); }
+.detalle-no-encontrado a { color: var(--verde-oscuro); font-weight: 700; }
+
+@media (max-width: 760px) {
+    .detalle-contenedor { padding-inline: 20px; }
+    .detalle-libro { grid-template-columns: 1fr; gap: 24px; }
+    .detalle-imagen { min-height: 320px; }
+    .detalle-imagen img { max-height: 360px; }
+}
+
+@media (max-width: 560px) {
+    .detalle-ficha dl { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 380px) {
+    .detalle-compra-principal { grid-template-columns: 1fr; }
+    .detalle-cantidad-control { width: 148px; }
+}

@@ -156,7 +156,7 @@
     <!-- Modal Nuevo Producto -->
     <div class="modal fade" id="modalNuevoProducto" tabindex="-1" aria-labelledby="modalNuevoProductoLabel"
         aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalNuevoProductoLabel">Agregar Nuevo Producto</h5>
@@ -217,16 +217,49 @@
                                     placeholder="Nombre del autor" required>
                             </div>
 
-                            <div class="col-md-3">
+                            <div class="col-md-6">
+                                <label for="productoCondicion" class="form-label">Condición</label>
+                                <select class="form-select" id="productoCondicion" required>
+                                    <option value="Nuevo">Nuevo</option>
+                                    <option value="Usado">Usado</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
                                 <label for="productoPrecio" class="form-label">Precio</label>
                                 <input type="number" class="form-control" id="productoPrecio" min="0" step="0.01"
                                     placeholder="Ej. 45000" required>
                             </div>
 
-                            <div class="col-md-3">
+                            <div class="col-md-6">
                                 <label for="productoStock" class="form-label">Stock</label>
                                 <input type="number" class="form-control" id="productoStock" min="0" step="1"
                                     placeholder="Cantidad" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="productoEditorial" class="form-label">Editorial (opcional)</label>
+                                <input type="text" class="form-control" id="productoEditorial"
+                                    placeholder="Nombre de la editorial">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="productoReferencia" class="form-label">Referencia (opcional)</label>
+                                <input type="text" class="form-control" id="productoReferencia"
+                                    placeholder="Ej. COL-NOV-001">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="productoEdicion" class="form-label">Edición (opcional)</label>
+                                <input type="text" class="form-control" id="productoEdicion"
+                                    placeholder="Ej. Primera edición">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="productoAnio" class="form-label">Año (opcional)</label>
+                                <input type="number" class="form-control" id="productoAnio" min="1" max="3000" step="1"
+                                    placeholder="Ej. 2024">
+                            </div>
+                            <div class="col-12">
+                                <label for="productoDescripcion" class="form-label">Descripción del libro (opcional)</label>
+                                <textarea class="form-control" id="productoDescripcion" rows="4"
+                                    placeholder="Escribe una breve sinopsis para la página de detalle"></textarea>
                             </div>
                         </div>
                         <p id="producto-error" class="text-danger small mt-3 mb-0" role="alert" hidden></p>
