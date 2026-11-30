@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css"> <!-- Estilos N8N -->
     <link rel="stylesheet" href="../../CSS/estilos.css">
+    <link rel="stylesheet" href="../../CSS/vistaAdministrador/estilosVistaAdministrador.css">
 
 </head>
 
@@ -19,56 +20,54 @@
     
     <!-- Encabezado -->
 
-    <header>
+ <header class="admin-header">
+    <div class="admin-header-contenido">
 
-        <!-- Barra superior -->
+        <a href="inicioAdministrador.html" class="admin-logo">
+            <img src="../../IMG/logo.png" alt="Logo Coliber">
+        </a>
 
-        <div class="barra-superior">
+        <nav class="admin-menu" aria-label="Navegación principal">
 
-            <a href="#inicio" class="logo">
-                <img src="../../IMG/logo.png" alt="Logo Coliber">
-            </a>
-
-
-            <div class="acciones-superiores">
-
-                <a href="#login" class="btn-nav usuario">
-                    <i class="bi bi-person-circle"></i>
-                    <span>Mi perfil</span>
-                </a>
-
-            </div>
-
-        </div>
-
-        <!-- Menú principal -->
-
-        <nav class="menu-principal">
-
-            <a href="inicioAdministrador.html" >
+            <a href="inicioAdministrador.html">
+                <i class="bi bi-house-door-fill"></i>
                 <span>Inicio</span>
             </a>
 
             <a href="productos.html">
+                <i class="bi bi-bag"></i>
                 <span>Productos</span>
             </a>
 
             <a href="pedidos.html">
+                <i class="bi bi-clipboard-check"></i>
                 <span>Pedidos</span>
             </a>
 
             <a href="inventario.html" class="activo">
+                <i class="bi bi-box-seam"></i>
                 <span>Inventario</span>
             </a>
 
             <a href="usuarios.html">
+                <i class="bi bi-people-fill"></i>
                 <span>Usuarios</span>
             </a>
 
         </nav>
 
-    </header>
+        <div class="admin-header-acciones">
+            <a href="#login" class="admin-perfil">
+                <i class="bi bi-person-circle"></i>
+                <span>Mi perfil</span>
+            </a>
+        </div>
 
+    </div>
+</header>
+<main class="administracion-inventario">
+    <!-- Contenido de Inventario o Usuarios -->
+</main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
