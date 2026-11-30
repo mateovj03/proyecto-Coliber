@@ -199,12 +199,18 @@ img.productos-portada {
 }
 
 .productos-accion-editar {
-    padding: 6px 11px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
     border: 1px solid #d8e0e8;
     border-radius: 7px;
     background: #f3f7fa;
     color: #26334a;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
 }
 
 .productos-accion-editar:hover {
@@ -219,12 +225,18 @@ img.productos-portada {
 }
 
 .productos-accion-eliminar {
-    padding: 6px 11px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
     border: 1px solid #f1c4cc;
     border-radius: 7px;
     background: #fff4f5;
     color: #b33b55;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
 }
 
 .productos-accion-eliminar:hover {

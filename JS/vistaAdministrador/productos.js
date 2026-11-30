@@ -99,8 +99,9 @@ function crearFilaProducto(producto) {
     const botonEditar = document.createElement("button");
     botonEditar.type = "button";
     botonEditar.className = "productos-accion-editar";
-    botonEditar.textContent = "Editar";
+    botonEditar.title = "Editar";
     botonEditar.setAttribute("aria-label", "Editar " + producto.nombre);
+    botonEditar.innerHTML = '<i class="bi bi-pencil-square" aria-hidden="true"></i>';
     botonEditar.addEventListener("click", function () {
         abrirEdicionProducto(producto.id);
     });
@@ -108,8 +109,9 @@ function crearFilaProducto(producto) {
     const botonEliminar = document.createElement("button");
     botonEliminar.type = "button";
     botonEliminar.className = "productos-accion-eliminar";
-    botonEliminar.textContent = "Eliminar";
+    botonEliminar.title = "Eliminar";
     botonEliminar.setAttribute("aria-label", "Eliminar " + producto.nombre);
+    botonEliminar.innerHTML = '<i class="bi bi-trash3" aria-hidden="true"></i>';
     botonEliminar.addEventListener("click", function () {
         eliminarProducto(producto.id);
     });
