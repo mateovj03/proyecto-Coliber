@@ -3,11 +3,18 @@ const mensajeVacio = document.querySelector("#catalogo-vacio");
 const contadorCatalogo = document.querySelector("#catalogo-contador");
 const buscarCatalogo = document.querySelector("#catalogo-buscar");
 const filtroGenero = document.querySelector("#catalogo-genero");
+const paginacionCatalogo = document.querySelector("#catalogo-paginacion");
+const botonAnterior = document.querySelector("#catalogo-anterior");
+const botonSiguiente = document.querySelector("#catalogo-siguiente");
+const textoPagina = document.querySelector("#catalogo-pagina-actual");
+const librosPorPagina = 8;
+let paginaActual = 1;
 const precioCatalogo = new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
     maximumFractionDigits: 0
 });
+buscarCatalogo.value = new URLSearchParams(window.location.search).get("buscar") || "";
 
 function crearTexto(etiqueta, clase, contenido) {
     const elemento = document.createElement(etiqueta);
@@ -19,6 +26,7 @@ function crearTexto(etiqueta, clase, contenido) {
 function crearTarjeta(libro) {
     const tarjeta = document.createElement("article");
     tarjeta.className = "catalogo-tarjeta";
+    const detalleUrl = "detalleLibro.html?id=" + encodeURIComponent(String(libro.id));
     const portada = document.createElement("div");
     portada.className = "catalogo-portada";
 
@@ -37,16 +45,24 @@ function crearTarjeta(libro) {
         mostrarIniciales();
     }
 
-    const categoria = crearTexto("p", "catalogo-categoria", libro.categoria);
     const nombre = crearTexto("h2", "", libro.nombre);
+    const enlacePortada = document.createElement("a");
+    enlacePortada.href = detalleUrl;
+    enlacePortada.className = "catalogo-enlace-portada";
+    enlacePortada.setAttribute("aria-label", "Ver detalles de " + libro.nombre);
+    enlacePortada.append(portada);
+    const enlaceNombre = document.createElement("a");
+    enlaceNombre.href = detalleUrl;
+    enlaceNombre.className = "catalogo-enlace-nombre";
+    enlaceNombre.append(nombre);
     const autor = crearTexto("p", "catalogo-autor", libro.autor);
     const datos = document.createElement("div");
     datos.className = "catalogo-datos";
     const stock = Number(libro.stock);
     const disponibilidad = crearTexto("span", "catalogo-stock", stock > 0 ? stock + " disponibles" : "Agotado");
     if (stock === 0) disponibilidad.classList.add("agotado");
-    datos.append(disponibilidad);
     const precio = crearTexto("strong", "catalogo-precio", precioCatalogo.format(Number(libro.precio)));
+    datos.append(precio, disponibilidad);
 
     // Botón de compra de cada libro
     const botonComprar = document.createElement("button");
@@ -102,7 +118,7 @@ function crearTarjeta(libro) {
         }
     });
 
-    tarjeta.append(portada, categoria, nombre, autor, datos, precio, botonComprar);
+    tarjeta.append(enlacePortada, enlaceNombre, autor, datos, botonComprar);
     return tarjeta;
 }
 
@@ -129,11 +145,24 @@ function mostrarCatalogo() {
         return coincideGenero && coincideTexto;
     });
 
+    const totalPaginas = Math.max(1, Math.ceil(visibles.length / librosPorPagina));
+    paginaActual = Math.min(paginaActual, totalPaginas);
+    const inicio = (paginaActual - 1) * librosPorPagina;
+    const librosPagina = visibles.slice(inicio, inicio + librosPorPagina);
+
     listaCatalogo.replaceChildren();
     const tarjetas = document.createDocumentFragment();
-    visibles.forEach((libro) => tarjetas.append(crearTarjeta(libro)));
+    librosPagina.forEach((libro) => tarjetas.append(crearTarjeta(libro)));
     listaCatalogo.append(tarjetas);
-    contadorCatalogo.textContent = visibles.length + (visibles.length === 1 ? " libro" : " libros");
+    contadorCatalogo.textContent = visibles.length === 0
+        ? "0 libros"
+        : "Mostrando " + (inicio + 1) + "–" + (inicio + librosPagina.length)
+            + " de " + visibles.length + (visibles.length === 1 ? " libro" : " libros");
+
+    paginacionCatalogo.hidden = totalPaginas <= 1;
+    botonAnterior.disabled = paginaActual === 1;
+    botonSiguiente.disabled = paginaActual >= totalPaginas;
+    textoPagina.textContent = "Página " + paginaActual + " de " + totalPaginas;
 
     mensajeVacio.hidden = visibles.length > 0;
     if (visibles.length === 0) {
@@ -146,13 +175,38 @@ function mostrarCatalogo() {
     }
 }
 
+function irAPagina(numero) {
+    paginaActual = numero;
+    mostrarCatalogo();
+
+    const encabezado = document.querySelector(".encabezado-coliber");
+    const alturaEncabezado = encabezado ? encabezado.offsetHeight : 0;
+    const posicion = listaCatalogo.getBoundingClientRect().top + window.scrollY - alturaEncabezado - 16;
+    window.scrollTo({ top: Math.max(0, posicion), behavior: "smooth" });
+}
+
+botonAnterior.addEventListener("click", () => {
+    if (paginaActual > 1) irAPagina(paginaActual - 1);
+});
+
+botonSiguiente.addEventListener("click", () => {
+    irAPagina(paginaActual + 1);
+});
+
 document.querySelector("#catalogo-buscar-form").addEventListener("submit", (evento) => {
     evento.preventDefault();
+    paginaActual = 1;
     mostrarCatalogo();
 });
-buscarCatalogo.addEventListener("input", mostrarCatalogo);
+buscarCatalogo.addEventListener("input", () => {
+    paginaActual = 1;
+    mostrarCatalogo();
+});
 
-filtroGenero.addEventListener("change", mostrarCatalogo);
+filtroGenero.addEventListener("change", () => {
+    paginaActual = 1;
+    mostrarCatalogo();
+});
 
 window.addEventListener("storage", (evento) => {
     if (evento.key === window.ColiberLibros.clave) mostrarCatalogo();

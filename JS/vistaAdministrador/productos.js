@@ -220,6 +220,24 @@ function prepararImagen(archivo) {
     });
 }
 
+function leerDatosFichaFormulario() {
+    const anio = document.querySelector("#productoAnio").value.trim();
+    return {
+        condicion: document.querySelector("#productoCondicion").value,
+        editorial: document.querySelector("#productoEditorial").value.trim(),
+        referencia: document.querySelector("#productoReferencia").value.trim(),
+        edicion: document.querySelector("#productoEdicion").value.trim(),
+        anio: anio === "" ? null : Number(anio)
+    };
+}
+
+function valorFichaParaEdicion(producto, datosIniciales, campo) {
+    if (Object.prototype.hasOwnProperty.call(producto, campo)) {
+        return producto[campo] ?? "";
+    }
+    return (datosIniciales && datosIniciales[campo]) ?? "";
+}
+
 async function agregarProducto(event) {
     event.preventDefault();
 
@@ -249,6 +267,8 @@ async function agregarProducto(event) {
             categoria: document.querySelector("#productoCategoria").value.trim(),
             nombre: document.querySelector("#productoNombre").value.trim(),
             autor: document.querySelector("#productoAutor").value.trim(),
+            descripcion: document.querySelector("#productoDescripcion").value.trim(),
+            ...leerDatosFichaFormulario(),
             precio: Number(document.querySelector("#productoPrecio").value),
             stock: Number(document.querySelector("#productoStock").value)
         };
@@ -315,11 +335,14 @@ async function editarProducto(event) {
         }
 
         const producto = {
+            ...productoOriginal,
             id: productoOriginal.id,
             foto: foto,
             categoria: document.querySelector("#productoCategoria").value.trim(),
             nombre: document.querySelector("#productoNombre").value.trim(),
             autor: document.querySelector("#productoAutor").value.trim(),
+            descripcion: document.querySelector("#productoDescripcion").value.trim(),
+            ...leerDatosFichaFormulario(),
             precio: Number(document.querySelector("#productoPrecio").value),
             stock: Number(document.querySelector("#productoStock").value)
         };
@@ -388,8 +411,18 @@ function abrirEdicionProducto(id) {
     document.querySelector("#productoCategoria").value = producto.categoria;
     document.querySelector("#productoNombre").value = producto.nombre;
     document.querySelector("#productoAutor").value = producto.autor;
+    const datosIniciales = typeof window.ColiberLibros.datosIniciales === "function"
+        ? window.ColiberLibros.datosIniciales(producto.id, producto.nombre)
+        : null;
+    document.querySelector("#productoDescripcion").value = valorFichaParaEdicion(producto, datosIniciales, "descripcion");
     document.querySelector("#productoPrecio").value = producto.precio;
     document.querySelector("#productoStock").value = producto.stock;
+    const condicion = String(valorFichaParaEdicion(producto, datosIniciales, "condicion")).toLowerCase();
+    document.querySelector("#productoCondicion").value = condicion === "usado" ? "Usado" : "Nuevo";
+    document.querySelector("#productoEditorial").value = valorFichaParaEdicion(producto, datosIniciales, "editorial");
+    document.querySelector("#productoReferencia").value = valorFichaParaEdicion(producto, datosIniciales, "referencia");
+    document.querySelector("#productoEdicion").value = valorFichaParaEdicion(producto, datosIniciales, "edicion");
+    document.querySelector("#productoAnio").value = valorFichaParaEdicion(producto, datosIniciales, "anio");
     tituloModalProducto.textContent = "Editar producto";
     botonGuardarProducto.textContent = "Guardar cambios";
     window.bootstrap.Modal.getOrCreateInstance(modalProducto).show();

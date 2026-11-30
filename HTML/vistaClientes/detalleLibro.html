@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detalle del libro | Coliber</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css">
+
+    <link rel="stylesheet" href="../../CSS/estilos.css">
+    <link rel="stylesheet" href="../../CSS/chatbot.css">
+    <link rel="stylesheet" href="../../CSS/vistaClientes/estilosCatalogo.css">
+    <link rel="stylesheet" href="../../CSS/vistaClientes/detalleLibro.css">
+    <link rel="stylesheet" href="../../CSS/vistaClientes/carrito.css">
+    <link rel="stylesheet" href="../../CSS/vistaClientes/unete.css">
+
+</head>
+
+<body>
+    <header class="encabezado-coliber">
+
+        <!-- Primera fila: logo, buscador, usuario y carrito -->
+        <div class="barra-superior">
+
+            <a href="inicio.html" class="logo">
+                <img src="../../IMG/logo.png" alt="Logo de Coliber">
+            </a>
+
+            <form class="buscador" id="catalogo-buscar-form">
+
+                <button type="submit" class="btn-buscar" aria-label="Buscar">
+                    <i class="bi bi-search"></i>
+                </button>
+
+                <input id="catalogo-buscar" type="search" placeholder="Buscar libro..." aria-label="Buscar libros">
+
+            </form>
+
+            <div class="acciones-superiores">
+
+                 <a href="#login" class="btn-nav usuario" 
+                
+                                 data-bs-toggle="offcanvas" 
+                                 data-bs-target="#offcanvasUnete"
+                                 aria-controls="offcanvasUnete">
+
+                    <img id="foto-usuario"
+                        class="foto-usuario d-none"
+                        alt="Foto de perfil">
+
+                    <i id="icono-usuario"
+                       class="bi bi-person-circle"></i>
+
+                    <span>Únete</span>
+                </a>
+
+                <a href="#carrito" class="btn-nav carrito"  data-bs-toggle="offcanvas" data-bs-target="#offcanvasWithBothOptions" aria-controls="offcanvasWithBothOptions">
+                    <i class="bi bi-cart3"></i>
+                    <span>Carrito</span>
+                    <span id="cart-counter" class="cart-count" aria-label="0 productos en el carrito">0</span> <!-- Contador de productos en el carrito -->
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Segunda fila: navegación -->
+        <nav class="menu-principal">
+
+            <a href="inicio.html">
+                <i class="bi bi-house-door"></i>
+                <span>Inicio</span>
+            </a>
+
+            <a href="catalogo.html" class="activo">
+                <i class="bi bi-book"></i>
+                <span>Catálogo</span>
+            </a>
+
+            <a href="comunidad.html">
+                <i class="bi bi-people"></i>
+                <span>Comunidad</span>
+            </a>
+
+            <a href="autores.html">
+                <i class="bi bi-feather"></i>
+                <span>Autores</span>
+            </a>
+            <a href="resenasNovedades.html">
+                <i class="bi bi-star"></i>
+                <span>Reseñas y Novedades</span>
+            </a>
+            <a href="contacto.html">
+                <i class="bi bi-envelope"></i>
+                <span>Contacto</span>
+            </a>
+
+            <a href="acercaDeNosotros.html">
+                <i class="bi bi-info-circle"></i>
+                <span>Acerca de nosotros</span>
+            </a>
+
+        </nav>
+
+    </header>
+
+    <main class="catalogo-pagina detalle-pagina">
+        <div class="detalle-contenedor">
+            <nav class="detalle-ruta" aria-label="Ruta de navegación">
+                <a href="catalogo.html">Catálogo</a>
+                <span aria-hidden="true">/</span>
+                <span id="detalle-ruta-nombre">Libro</span>
+            </nav>
+
+            <section id="detalle-contenido" class="detalle-libro" aria-labelledby="detalle-titulo" hidden>
+                <div class="detalle-imagen" id="detalle-portada"></div>
+
+                <div class="detalle-informacion">
+                    <h1 id="detalle-titulo"></h1>
+                    <div class="detalle-precio-favorito">
+                        <strong id="detalle-precio" class="detalle-precio"></strong>
+                        <button id="detalle-favorito" class="detalle-favorito" type="button" aria-label="Marcar como favorito" aria-pressed="false">
+                            <i class="bi bi-heart" aria-hidden="true"></i>
+                        </button>
+                        <p id="detalle-stock" class="detalle-stock"></p>
+                        <span id="detalle-condicion" class="detalle-condicion"></span>
+                    </div>
+
+                    <div class="detalle-compra">
+                        <div class="detalle-compra-principal">
+                            <button id="detalle-comprar" class="detalle-comprar" type="button">
+                                <i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito
+                            </button>
+                            <div class="detalle-cantidad-control">
+                                <button id="detalle-cantidad-menos" type="button" aria-label="Disminuir cantidad">−</button>
+                                <label class="visually-hidden" for="detalle-cantidad">Cantidad de libros</label>
+                                <input id="detalle-cantidad" type="number" min="1" step="1" value="1" inputmode="numeric">
+                                <button id="detalle-cantidad-mas" type="button" aria-label="Aumentar cantidad">+</button>
+                            </div>
+                        </div>
+                        <button id="detalle-comprar-ahora" class="detalle-comprar detalle-comprar-ahora" type="button">Comprar ahora</button>
+                    </div>
+
+                    <div class="detalle-ficha">
+                        <h2>Ficha del libro</h2>
+                        <dl>
+                            <div><dt>Autor</dt><dd id="detalle-ficha-autor"></dd></div>
+                            <div><dt>Género</dt><dd id="detalle-ficha-genero"></dd></div>
+                            <div><dt>Editorial</dt><dd id="detalle-ficha-editorial"></dd></div>
+                            <div><dt>Referencia</dt><dd id="detalle-ficha-referencia"></dd></div>
+                            <div><dt>Edición</dt><dd id="detalle-ficha-edicion"></dd></div>
+                            <div><dt>Año</dt><dd id="detalle-ficha-anio"></dd></div>
+                        </dl>
+                        <h2>Sobre este libro</h2>
+                        <p id="detalle-descripcion"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="detalle-no-encontrado" class="detalle-no-encontrado" hidden>
+                <i class="bi bi-book" aria-hidden="true"></i>
+                <h1>Libro no disponible</h1>
+                <p>Este libro ya no se encuentra en el catálogo.</p>
+                <a href="catalogo.html">Volver al catálogo</a>
+            </section>
+        </div>
+    </main>
+
+        <!-- Modal carrito offcanvas.  -->
+    <aside class="offcanvas offcanvas-end rovent-cart" data-bs-scroll="true" tabindex="-1" id="offcanvasWithBothOptions"
+        aria-labelledby="offcanvasWithBothOptionsLabel">
+        <div class="offcanvas-header">
+            <div>
+                <h2 class="offcanvas-title h4 mb-1" id="offcanvasWithBothOptionsLabel">
+                    <i class="bi bi-cart3 cart-header-icon" aria-hidden="true"></i>Mi Carrito
+                </h2>
+                <span>Productos</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar carrito"></button>
+        </div>
+        <div class="offcanvas-body cart-items" id="cart-items" aria-live="polite">
+            
+        </div>
+        <div class="cart-footer">
+            <div class="cart-subtotal">
+                <span>Subtotal</span>
+                <strong id="cart-total">$0</strong>
+            </div>
+            <div class="text-center my-2">
+                <small class="text-muted">🚚 Envío disponible a todo Colombia</small>
+            </div>
+            <button class="btn w-100" id="clear-cart-btn" type="button">
+                Vaciar carrito
+            </button>
+            <button class="btn btn-rovent-checkout w-100" id="checkout-btn" type="button">
+                Finalizar compra
+            </button>
+        </div>
+    </aside>
+
+    <!-- modal unete -->
+
+    <aside class="offcanvas offcanvas-end rovent-cart" data-bs-scroll="true" tabindex="-1"
+        id="offcanvasUnete" aria-label="Mi cuenta">
+        <div class="offcanvas-header">
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+        </div>
+        <!-- panel 1 de inicio de sesion  -->
+
+        <div id="panel-principal" class="auth-panel">
+            <div class="auth-choice-card">
+                <div class="registro-titulo">
+                    <i class="bi bi-book-half" aria-hidden="true"></i>
+                    <h3>Bienvenido a Coliber</h3>
+                    <p>Accede a tu cuenta o únete a nuestra comunidad lectora.</p>
+                </div>
+                <div class="d-grid gap-2 mt-3">
+                    <button class="btn btn-outline-light w-100" id="register-btn" type="button">
+                        Regístrate
+                    </button>
+                    <button class="btn btn-rovent-checkout w-100" id="login-btn" type="button">
+                        Inicia sesión
+                    </button>
+
+                    <!-- btn google -->
+
+                    <button class="btn btn-google w-100" id="google-login-btn" type="button">
+
+                        <!-- svg de icono google -->
+
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48">
+                            <path fill="#EA4335"
+                                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                            <path fill="#4285F4"
+                                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                            <path fill="#FBBC05"
+                                d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                            <path fill="#34A853"
+                                d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                        </svg>
+                        Continuar con Google
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- panel 2 de registro -->
+
+        <div id="panel-registro" class="auth-panel d-none">
+            <div class="registro-card">
+
+                <!-- Encabezado del registro -->
+
+                <div class="registro-titulo">
+                    <i class="bi bi-book-half" aria-hidden="true"></i>
+                    <h3>Crea tu cuenta</h3>
+                    <p>Únete a nuestra comunidad lectora y vive la experiencia Coliber.</p>
+                </div>
+
+                <form id="form-registro" class="mt-2" novalidate>
+                    <div class="mb-3">
+                        <label for="reg-nombre" class="form-label">Nombre completo</label>
+                        <div class="registro-campo">
+                            <i class="bi bi-person" aria-hidden="true"></i>
+                            <input type="text" class="form-control" id="reg-nombre" autocomplete="name" required>
+                        </div>
+                        <div class="invalid-feedback">Escribe tu nombre.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reg-email" class="form-label">Correo electrónico</label>
+                        <div class="registro-campo">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <input type="email" class="form-control" id="reg-email" autocomplete="email" required>
+                        </div>
+                        <div class="invalid-feedback">Escribe un correo válido.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reg-telefono" class="form-label">Número de celular</label>
+                        <div class="registro-campo">
+                            <i class="bi bi-telephone" aria-hidden="true"></i>
+                            <input type="tel" class="form-control" id="reg-telefono" placeholder="Ej: 300 123 4567"
+                                autocomplete="tel" required>
+                        </div>
+                        <div class="invalid-feedback">Ingresa un número de teléfono válido.</div>
+                    </div>
+
+                    <!-- Requisitos de contraseña -->
+
+                    <div class="registro-ayuda-contenedor">
+
+                        <button type="button" class="registro-ayuda-btn" id="registro-ayuda-btn" aria-expanded="false"
+                            aria-controls="reg-password-help">
+
+                            <i class="bi bi-info-circle"></i>
+                            <span>Requisitos de la contraseña</span>
+                            <i class="bi bi-chevron-down registro-flecha"></i>
+
+                        </button>
+
+                        <div class="registro-ayuda" id="reg-password-help" hidden>
+
+                            Tu contraseña debe contener:
+
+                            <ul>
+                                <li>Mínimo 8 caracteres.</li>
+                                <li>Al menos una letra mayúscula.</li>
+                                <li>Al menos un número.</li>
+                                <li>Al menos un carácter especial.</li>
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reg-password" class="form-label">Contraseña</label>
+                        <div class="registro-campo">
+                            <i class="bi bi-lock" aria-hidden="true"></i>
+                            <input type="password" class="form-control" id="reg-password" placeholder="Contraseña"
+                                autocomplete="new-password" minlength="8"
+                                pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,}"
+                                title="Mínimo 8 caracteres, una mayúscula, un número y un carácter especial."
+                                aria-describedby="reg-password-help reg-password-error" required>
+                            <button type="button" class="toggle-password-btn" data-target="reg-password"
+                                aria-label="Mostrar contraseña" aria-pressed="false">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback" id="reg-password-error">
+                            La contraseña debe tener mínimo 8 caracteres, una mayúscula, un número y un carácter
+                            especial.
+                        </div>
+                    </div>
+
+
+
+                    <div class="mb-3">
+                        <label for="reg-confirm-password" class="form-label">
+                            Confirmar contraseña
+                        </label>
+
+                        <div class="registro-campo">
+                            <i class="bi bi-shield-lock"></i>
+
+                            <input type="password" class="form-control" id="reg-confirm-password"
+                                placeholder="Confirmar contraseña" aria-describedby="reg-confirm-password-error"
+                                autocomplete="new-password" required>
+                            <button type="button" class="toggle-password-btn" data-target="reg-confirm-password"
+                                aria-label="Mostrar contraseña" aria-pressed="false">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback" id="reg-confirm-password-error">
+                            Confirma tu contraseña.
+                        </div>
+                    </div>
+
+                    <p id="mensajeRegistro" class="small fw-semibold mb-2" role="status" aria-live="polite"></p>
+                    <button type="submit" class="btn btn-rovent-checkout w-100 mb-3">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i> Crear cuenta
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+
+                    <button type="button"
+                        class="back-to-main-btn btn btn-link text-light text-decoration-none d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i>
+                        Volver
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- panel 3 inicio sesion -->
+
+        <div id="panel-login" class="auth-panel d-none">
+
+            <div class="login-card">
+                <div class="registro-titulo">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                    <h3>Inicia sesión</h3>
+                    <p>Accede a tu cuenta para continuar en Coliber.</p>
+                </div>
+                <form id="form-login" class="mt-2" novalidate>
+
+                    <div class="mb-3">
+                        <label for="login-email" class="form-label">Correo electrónico</label>
+                        <div class="input-icon-wrapper">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email" class="form-control" id="login-email" required>
+                        </div>
+                        <div class="invalid-feedback" id="login-email-error">Ingresa un correo electronico valido.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="login-password" class="form-label">Contraseña</label>
+                        <div class="input-icon-wrapper">
+                            <i class="bi bi-lock"></i>
+                            <input type="password" class="form-control" id="login-password" required>
+                        </div>
+                        <div class="invalid-feedback" id="login-password-error">Ingresa tu contrasena.</div>
+                    </div>
+
+                    <p id="mensajeLogin" class="small fw-semibold mb-2" role="status" aria-live="polite"></p>
+
+                    <button type="submit" class="btn btn-rovent-checkout w-100 mb-3">
+                        Entrar
+                    </button>
+
+                </form>
+
+                <div class="text-center mt-3">
+                    <button type="button"
+                        class="back-to-main-btn btn btn-link text-light text-decoration-none d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </button>
+                </div>
+            </div>
+
+            <div class="login-illustration">
+                <img src="../../IMG/Coliber leyendo.png" alt="Coliber leyendo">
+            </div>
+
+            <!-- Aviso de privacidad del inicio de sesión -->
+
+            <div class="login-footer">
+                <span>© 2026 Coliber</span>
+                <span class="login-footer-separator">·</span>
+                <span>Aviso de privacidad</span>
+            </div>
+        </div>
+    </aside>
+
+<!-- Footer -->
+
+    <footer class="footer-coliber">
+
+        <div class="footer-contenido">
+
+            <div class="footer-marca">
+
+                <a href="inicio.html" class="footer-logo">
+                    <img src="../../IMG/logoblanco.png" alt="Logo de Coliber">
+                </a>
+
+                <p class="footer-eslogan">
+                    Historias que nos unen, libros que nos transforman.
+                </p>
+
+            </div>
+
+            <div class="footer-informacion">
+
+                <h3>Explora y conoce Coliber</h3>
+
+                <a href="resenasNovedades.html">Novedades Editoriales</a>
+                <a href="autores.html">Autores Colombianos</a>
+                <a href="acercaDeNosotros.html">Conoce Coliber</a>
+                <a href="#">Términos y Condiciones del Servicio</a>
+
+            </div>
+
+            <div class="footer-seguridad">
+
+                <i class="bi bi-shield-lock-fill"></i>
+                <span>Compra 100% Segura</span>
+
+                <div class="footer-redes">
+
+                    <h3>Síguenos en Redes</h3>
+
+                    <div class="footer-iconos">
+
+                        <a href="https://wa.me/573001234567" target="_blank" rel="noopener noreferrer"
+                            aria-label="WhatsApp">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                            aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a href="mailto:colibercolombia@gmail.com" aria-label="Correo electrónico">
+                            <i class="bi bi-envelope-fill"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer-inferior">
+            <p>© 2026 Coliber - Generation Colombia.</p>
+        </div>
+
+    </footer>
+    <!-- Chat bot emergente -->
+    <div id="chat-coliber"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../JS/script.js"></script> <!-- Esto nos enlaza con nuestro js -->
+    <script src="../../JS/libros-storage.js" defer></script>
+    <script src="../../JS/carrito.js"></script>
+    <script src="../../JS/vistaClientes/detalleLibro.js" defer></script>
+    <script type="module" src="../../JS/chatbot.js"></script> <!-- Js chatbot -->
+    <script type="module" src="../../JS/unete.js"></script>
+    <script src="../../JS/inicio-sesion.js" defer></script>
+    <script type="module" src="../../JS/firebase-auth.js"></script>
+    
+</body>
+
+</html>
