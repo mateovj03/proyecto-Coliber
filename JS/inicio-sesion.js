@@ -1,3 +1,40 @@
+window.actualizarUsuarioNav = () => {
+    const nombreCompleto = localStorage.getItem("usuarioNombre");
+    const foto = localStorage.getItem("usuarioFoto");
+    const textoUsuario = document.querySelector(".usuario span");
+    const fotoUsuario = document.getElementById("foto-usuario");
+    const iconoUsuario = document.getElementById("icono-usuario");
+
+    if (textoUsuario) {
+        const primerNombre = nombreCompleto ? nombreCompleto.trim().split(/\s+/)[0] : "";
+        textoUsuario.textContent = primerNombre || "Únete";
+    }
+
+    if (fotoUsuario) {
+        if (foto) {
+            fotoUsuario.src = foto;
+            fotoUsuario.classList.remove("d-none");
+        } else {
+            fotoUsuario.removeAttribute("src");
+            fotoUsuario.classList.add("d-none");
+        }
+    }
+
+    if (iconoUsuario) {
+        iconoUsuario.style.display = foto ? "none" : "";
+    }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    window.actualizarUsuarioNav();
+});
+
+window.addEventListener("storage", (event) => {
+    if (!event.key || ["usuarioNombre", "usuarioCorreo", "usuarioFoto", "usuarioUID"].includes(event.key)) {
+        window.actualizarUsuarioNav();
+    }
+});
+
 document.addEventListener("DOMContentLoaded", () => {
     const formularioLogin = document.getElementById("form-login");
 
@@ -70,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
         contrasena.removeAttribute("aria-invalid");
         localStorage.setItem("usuarioNombre", usuarioEncontrado.nombre);
         localStorage.setItem("usuarioCorreo", usuarioEncontrado.correo);
+        window.actualizarUsuarioNav();
         mensajeLogin.textContent = "";
         formularioLogin.reset();
         alert("Inicio de sesión exitoso.");
