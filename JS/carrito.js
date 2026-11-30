@@ -201,9 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 alert("Tu carrito está vacío.");
                 return;
             }
-            alert("¡Compra finalizada con éxito! Gracias por tu pedido en Coliber.");
-            guardarCarrito([]);
-            renderizarCarrito();
+            window.location.href = "../../HTML/vistaClientes/resumenCompra.html";
         });
     }
 

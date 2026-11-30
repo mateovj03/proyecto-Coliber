@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumen de compra</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../CSS/estilos.css">
+    <link rel="stylesheet" href="../../CSS/resumenCompra.css">
+
+</head>
+<body>
+    <header class="encabezado-coliber">
+        <!-- Barra superior -->
+        <div class="barra-superior">
+
+            <a href="../vistaClientes/catalogo.html" class="btn-volver-catalogo">Volver a Catálogo</a>
+
+            <a href="#inicio" class="logo">
+                <img src="../../IMG/logo.png" alt="Logo Coliber">
+            </a>
+
+        </div>
+    </header>
+
+    <main class="resumen-pagina">
+        <h1 class="resumen-titulo"> Resumen de Compra</h1>
+
+        <div class="resumen-contenedor">
+            <!-- Columna izquierda--- resumen de productos -->
+            <section class="resumen-producto" aria-label="Productos del Carrito">
+                <!-- tabla -->
+                 <div class="encabezado-tabla">
+                    <span class="col-Producto">Producto</span>
+                    <span class="col-Cantidad">Cantidad</span>
+                    <span class="col-Subtotal">Subtotal</span>
+                    <span class="col-Total">Total</span>
+                 </div>
+
+                 <!-- Aquí el JS va a dibujar cada producto del carrito -->
+                <div id="resumen-lista" class="resumen-lista"></div>
+
+                 <!-- Mensaje si el carrito está vacío -->
+                <div id="resumen-vacio" class="resumen-vacio" hidden>
+                    <i class="bi bi-cart-x" aria-hidden="true"></i>
+                    <p>Tu carrito está vacío</p>
+                    
+                </div>
+            </section>
+
+            <!-- columna derecha---- totales-->
+            <aside class="resumen-totales" aria-label="Resumen del pedido">
+                <div class="totales-filas">
+                    <div class="totales-fila">
+                         <span>Subtotal</span>
+                        <span id="resumen-subtotal">$ 0</span>
+                    </div>
+                    <div class="totales-fila">
+                        <span>Descuentos</span>
+                         <span id="resumen-descuentos">$ 0</span>
+                    </div>
+                    <div class="totales-fila">
+                        <span>Gastos de envío</span>
+                        <span id="resumen-envio">$ 0</span>
+                    </div>
+                    <div class="totales-fila totales-final">
+                        <span>Total</span>
+                        <span id="resumen-total">$ 0</span>
+                    </div>
+                </div>
+
+                 <div class="beneficios">
+                    <div class="beneficio">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        <span>PAGA 100% SEGURO Y RÁPIDO</span>
+                    </div>
+                    <div class="beneficio">
+                        <i class="bi bi-shop" aria-hidden="true"></i>
+                        <span>COMPRA EN LÍNEA Y RECIBE EN CASA</span>
+                    </div>
+                    <div class="beneficio">
+                        <i class="bi bi-tag" aria-hidden="true"></i>
+                        <span>LOS MEJORES PRECIOS</span>
+                    </div>
+                    <div class="beneficio">
+                        <i class="bi bi-truck" aria-hidden="true"></i>
+                        <span>ENVÍO A TODO EL PAÍS</span>
+                    </div>
+                </div>
+
+                <button type="button" id="proceder-pago-btn" class="btn-proceder-pago">
+                    PROCEDER AL PAGO
+                </button>
+            </aside>
+        </div>
+    </main>
+
+     <!-- Footer -->
+
+    <footer class="footer-coliber">
+
+        <div class="footer-contenido">
+
+            <div class="footer-marca">
+
+                <a href="inicio.html" class="footer-logo">
+                    <img src="../../IMG/logoblanco.png" alt="Logo de Coliber">
+                </a>
+
+                <p class="footer-eslogan">
+                    Historias que nos unen, libros que nos transforman.
+                </p>
+
+            </div>
+
+            <div class="footer-informacion">
+
+                <h3>Explora y conoce Coliber</h3>
+
+                <a href="#">Novedades Editoriales</a>
+                <a href="#">Autores Colombianos</a>
+                <a href="#">Conoce Coliber</a>
+                <a href="#">Términos y Condiciones del Servicio</a>
+
+            </div>
+
+            <div class="footer-seguridad">
+
+                <i class="bi bi-shield-lock-fill"></i>
+                <span>Compra 100% Segura</span>
+
+                <div class="footer-redes">
+
+                    <h3>Síguenos en Redes</h3>
+
+                    <div class="footer-iconos">
+
+                        <a href="https://wa.me/573001234567" target="_blank" rel="noopener noreferrer"
+                            aria-label="WhatsApp">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                            aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a href="mailto:colibercolombia@gmail.com" aria-label="Correo electrónico">
+                            <i class="bi bi-envelope-fill"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer-inferior">
+            <p>© 2026 Coliber - Generation Colombia.</p>
+        </div>
+
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../JS/libros-storage.js"></script>
+    <script src="../../JS/resumenCompra.js"></script>
+</body>
+</html>
