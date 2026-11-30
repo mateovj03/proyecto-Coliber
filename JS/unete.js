@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const claveRegistros = "coliber-registros-v1";
 
-        formularioRegistro.addEventListener("submit", (event) => {
+        formularioRegistro.addEventListener("submit", async (event) => {
             event.preventDefault();
 
             const digitosTelefono = telefono.value.replace(/\s/g, "");
@@ -133,16 +133,44 @@ document.addEventListener("DOMContentLoaded", () => {
                 contrasena: password.value
             };
 
-            try {
-                const guardados = localStorage.getItem(claveRegistros);
-                const registros = guardados ? JSON.parse(guardados) : [];
-                if (!Array.isArray(registros)) {
-                    throw new Error("El almacenamiento de registros tiene un formato inválido.");
-                }
+          try {
 
-                registros.push(registro);
-                localStorage.setItem(claveRegistros, JSON.stringify(registros));
-            } catch (error) {
+            const userCredential =
+                await createUserWithEmailAndPassword(
+                    auth,
+                    correo.value.trim(),
+                    password.value
+                );
+
+            const user = userCredential.user;
+
+            await updateProfile(user, {
+                displayName: nombre.value.trim()
+            });
+
+            localStorage.setItem(
+                "usuarioNombre",
+                nombre.value.trim()
+            );
+
+            localStorage.setItem(
+                "usuarioCorreo",
+                correo.value.trim()
+            );
+
+            localStorage.setItem(
+                "usuarioUID",
+                user.uid
+            );
+
+            localStorage.setItem(
+                "usuarioTelefono",
+                telefono.value.trim()
+            );
+
+        }
+                    
+                catch (error) {
                 mensajeRegistro.classList.add("text-danger");
                 if (error.name === "QuotaExceededError") {
                     mensajeRegistro.textContent = "No hay espacio disponible para guardar el registro.";

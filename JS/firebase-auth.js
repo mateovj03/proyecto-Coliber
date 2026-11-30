@@ -1,10 +1,20 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {
+    initializeApp
+}
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 
 import {
     getAuth,
     GoogleAuthProvider,
-    signInWithPopup
-} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+    signInWithPopup,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile
+}
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+
+// Configuración de nuestro Firebase
 
 const firebaseConfig = {
     apiKey: "AIzaSyCdO26UYecjc41AZylP4yIQeOBmPzCebgI",
@@ -15,8 +25,14 @@ const firebaseConfig = {
     appId: "1:950292873584:web:45cc9d03d06c2e2c4b0fb5"
 };
 
+
+// Inicio
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+
+
+// ingreso con Google
 
 const googleBtn = document.getElementById("google-login-btn");
 
@@ -28,63 +44,316 @@ if (googleBtn) {
 
             const provider = new GoogleAuthProvider();
 
-            const result = await signInWithPopup(auth, provider);
+            const result = await signInWithPopup(
+                auth,
+                provider
+            );
 
             const user = result.user;
 
-            localStorage.setItem("usuarioNombre", user.displayName);
-            localStorage.setItem("usuarioCorreo", user.email);
-            localStorage.setItem("usuarioFoto", user.photoURL);
-            localStorage.setItem("usuarioUID", user.uid);
+            localStorage.setItem(
+                "usuarioNombre",
+                user.displayName || ""
+            );
+
+            localStorage.setItem(
+                "usuarioCorreo",
+                user.email || ""
+            );
+
+            localStorage.setItem(
+                "usuarioFoto",
+                user.photoURL || ""
+            );
+
+            localStorage.setItem(
+                "usuarioUID",
+                user.uid
+            );
 
             alert(`Bienvenido ${user.displayName}`);
 
-        }
+            location.reload();
 
-        catch (error) {
-            if (error.code === "auth/popup-closed-by-user") {
-                console.log("El usuario canceló el inicio de sesión.");
+        } catch (error) {
+
+            if (
+                error.code ===
+                "auth/popup-closed-by-user"
+            ) {
                 return;
             }
 
-            console.error("ERROR FIREBASE:", error);
-            alert("No se pudo iniciar sesión con Google.");
+            console.error(error);
+
+            alert(
+                "No se pudo iniciar sesión con Google."
+            );
         }
-
     });
-
 }
 
-// Apartado para que solo salga el primer nombre del usuario y no el nombre completo.
 
-document.addEventListener("DOMContentLoaded", () => {
+// Registro de Usuario Manual
 
-    const nombreCompleto = localStorage.getItem("usuarioNombre");
-    const foto = localStorage.getItem("usuarioFoto");
+const formularioRegistro =
+    document.getElementById("form-registro");
 
-    if (nombreCompleto) {
+if (formularioRegistro) {
 
-        const primerNombre = nombreCompleto.split(" ")[0];
+    formularioRegistro.addEventListener(
+        "submit",
+        async (event) => {
 
-        const textoUsuario = document.querySelector(".usuario span");
+            event.preventDefault();
+
+            const nombre =
+                document.getElementById("reg-nombre");
+
+            const correo =
+                document.getElementById("reg-email");
+
+            const telefono =
+                document.getElementById("reg-telefono");
+
+            const password =
+                document.getElementById("reg-password");
+
+            const confirmarPassword =
+                document.getElementById("reg-confirm-password");
+
+            const mensajeRegistro =
+                document.getElementById("mensajeRegistro");
+
+            mensajeRegistro.textContent = "";
+
+            if (
+                password.value !==
+                confirmarPassword.value
+            ) {
+
+                mensajeRegistro.classList.add(
+                    "text-danger"
+                );
+
+                mensajeRegistro.textContent =
+                    "Las contraseñas no coinciden.";
+
+                return;
+            }
+
+            try {
+
+                const userCredential =
+                    await createUserWithEmailAndPassword(
+                        auth,
+                        correo.value.trim(),
+                        password.value
+                    );
+
+                const user =
+                    userCredential.user;
+
+                await updateProfile(user, {
+                    displayName:
+                        nombre.value.trim()
+                });
+
+                localStorage.setItem(
+                    "usuarioNombre",
+                    nombre.value.trim()
+                );
+
+                localStorage.setItem(
+                    "usuarioCorreo",
+                    correo.value.trim()
+                );
+
+                localStorage.setItem(
+                    "usuarioUID",
+                    user.uid
+                );
+
+                localStorage.setItem(
+                    "usuarioTelefono",
+                    telefono.value.trim()
+                );
+
+                alert(
+                    "Registro exitoso. Bienvenido a Coliber."
+                );
+
+                formularioRegistro.reset();
+
+                location.reload();
+
+            } catch (error) {
+
+                console.error(error);
+
+                mensajeRegistro.classList.add(
+                    "text-danger"
+                );
+
+                switch (error.code) {
+
+                    case "auth/email-already-in-use":
+                        mensajeRegistro.textContent =
+                            "Este correo ya se encuentra registrado.";
+                        break;
+
+                    case "auth/invalid-email":
+                        mensajeRegistro.textContent =
+                            "El correo no es válido.";
+                        break;
+
+                    case "auth/weak-password":
+                        mensajeRegistro.textContent =
+                            "La contraseña es demasiado débil.";
+                        break;
+
+                    default:
+                        mensajeRegistro.textContent =
+                            "No fue posible crear la cuenta.";
+                }
+            }
+        }
+    );
+}
+
+
+
+// Ingreso con Usuario y Contraseña
+
+const formularioLogin =
+    document.getElementById("form-login");
+
+if (formularioLogin) {
+
+    formularioLogin.addEventListener(
+        "submit",
+        async (event) => {
+
+            event.preventDefault();
+
+            const correo =
+                document.getElementById("login-email");
+
+            const password =
+                document.getElementById("login-password");
+
+            const mensajeLogin =
+                document.getElementById("mensajeLogin");
+
+            mensajeLogin.textContent = "";
+
+            try {
+
+                const userCredential =
+                    await signInWithEmailAndPassword(
+                        auth,
+                        correo.value.trim(),
+                        password.value
+                    );
+
+                const user =
+                    userCredential.user;
+
+                localStorage.setItem(
+                    "usuarioUID",
+                    user.uid
+                );
+
+                localStorage.setItem(
+                    "usuarioCorreo",
+                    user.email || ""
+                );
+
+                localStorage.setItem(
+                    "usuarioNombre",
+                    user.displayName || ""
+                );
+
+                alert(
+                    "Inicio de sesión correcto."
+                );
+
+                location.reload();
+
+            } catch (error) {
+
+                console.error(error);
+
+                mensajeLogin.classList.add(
+                    "text-danger"
+                );
+
+                mensajeLogin.textContent =
+                    "Correo o contraseña incorrectos.";
+            }
+        }
+    );
+}
+
+
+
+// Visualización de Usuario
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        const nombreCompleto =
+            localStorage.getItem(
+                "usuarioNombre"
+            );
+
+        const foto =
+            localStorage.getItem(
+                "usuarioFoto"
+            );
+
+        if (!nombreCompleto) return;
+
+        const primerNombre =
+            nombreCompleto.split(" ")[0];
+
+        const textoUsuario =
+            document.querySelector(
+                ".usuario span"
+            );
 
         if (textoUsuario) {
-            textoUsuario.textContent = primerNombre;
+
+            textoUsuario.textContent =
+                primerNombre;
         }
 
-        const fotoUsuario = document.getElementById("foto-usuario");
-        const iconoUsuario = document.getElementById("icono-usuario");
+        const fotoUsuario =
+            document.getElementById(
+                "foto-usuario"
+            );
 
-        if (fotoUsuario && foto) {
+        const iconoUsuario =
+            document.getElementById(
+                "icono-usuario"
+            );
+
+        if (
+            fotoUsuario &&
+            foto
+        ) {
 
             fotoUsuario.src = foto;
 
-            fotoUsuario.classList.remove("d-none");
+            fotoUsuario.classList.remove(
+                "d-none"
+            );
 
             if (iconoUsuario) {
-                iconoUsuario.style.display = "none";
+                iconoUsuario.style.display =
+                    "none";
             }
         }
     }
-
-});
+);
