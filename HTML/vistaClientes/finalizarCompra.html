@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Compra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../CSS/estilos.css">
+    <link rel="stylesheet" href="../../CSS/finalizarCompra.css">
+</head>
+<body>
+    <header class="encabezado-coliber">
+        <div class="barra-superior">
+            <a href="resumenCompra.html" class="btn-volver-resumen"> Volver a Resumen </a>
+            <a href="inicio.html" class="logo">
+                <img src="../../IMG/logo.png" alt="Logo Coliber">
+            </a>
+        </div>
+    </header>
+
+    <main class="checkout-pagina">
+        <!-- indicador de pasos -->
+        <ol class="checkout-pasos" aria-label="Pasos de la compra">
+            <li class="paso-indicador activo" id="indicador-1" aria-current="step">
+                <span class="paso-numero">1</span>
+                <span class="paso-nombre">Identificación</span>
+            </li>
+            <li class="paso-indicador" id="indicador-2">
+                <span class="paso-numero">2</span>
+                <span class="paso-nombre">Envío</span>
+            </li>
+            <li class="paso-indicador" id="indicador-3">
+                <span class="paso-numero">3</span>
+                <span class="paso-nombre">Pago</span>
+            </li>
+        </ol>
+
+        <div class="checkout-contenedor">
+            <!-- paso 1: identificación -->
+            <section class="paso-tarjeta" id="paso-1">
+                <div class="paso-encabezado">
+                    <span class="paso-circulo">1</span>
+                    <h1 class="paso-titulo">Identificación</h1>
+                    <button type="button" class="paso-editar" data-paso="1" hidden>Editar</button>
+                </div>
+                <p class="pago-resumen" id="resumen-paso-1" hidden></p>
+                <form class="paso-cuerpo" id="form-identificacion">
+                    <p class="paso-descripcion">
+                        Solicitamos únicamente la información esencial para la finalización de la compra.
+                    </p>
+                    <div class="mb-3">
+                        <label for="id-correo" class="form-label">Correo</label>
+                        <input type="email" class="form-control" id="id-correo" autocomplete="email" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id-nombre" class="form-label">Nombres</label>
+                            <input type="text" class="form-control" id="id-nombre" autocomplete="given-name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id-apellidos" class="form-label">Apellidos</label>
+                            <input type="text" class="form-control" id="id-apellidos" autocomplete="family-name" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id-tipo-documento" class="form-label">Tipo de Documento</label>
+                            <select class="form-select" id="id-tipo-documento" required>
+                                <option value="CC">CC - Cédula de Ciudadanía</option>
+                                <option value="CE">CE - Cédula de Extranjería</option>
+                                <option value="TI">TI - Tarjeta de Identidad</option>
+                                <option value="PA">PA - Pasaporte</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id-documento" class="form-label">Documento</label>
+                            <input type="text" class="form-control" id="id-documento" inputmode="numeric" pattern="[0-9]{6,12}" title="Solo números, entre 6 y 12 dígitos" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id-telefono" class="form-label">Teléfono / Móvil</label>
+                            <input type="tel" class="form-control" id="id-telefono" placeholder="3213232323" inputmode="numeric" pattern="[0-9]{10,13}" title="Escribe un número de 10 a 13 dígitos" required>
+                        </div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input  class="form-check-input" type="checkbox" id="id-newsletter">
+                        <label class="form-check-label" for="id-newsletter">Quiero recibir el newsletter con promociones</label>
+                    </div>
+                    <button type="submit" class="btn-paso">IR A DATOS DE ENVÍO</button>
+                </form>
+            </section>
+
+            <!-- paso 2: envío -->
+            <section class="paso-tarjeta paso-bloqueado" id="paso-2">
+                <div class="paso-encabezado">
+                    <span class="paso-circulo">2</span>
+                    <h2 class="paso-titulo">Envío</h2>
+                    <button type="button" class="paso-editar" data-paso="2" hidden>Editar</button>
+                </div>
+                <p class="paso-resumen" id="resumen-paso-2" hidden></p>
+                <form class="paso-cuerpo" id="form-envio" hidden>
+                    <p class="paso-descripcion paso-descripcion-fuerte">
+                        Diligencia la información de envío y selecciona una opción disponible.
+                        Este paso es obligatorio.
+                    </p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="env-departamento" class="form-label">Departamento</label>
+                            <select class="form-select" id="env-departamento" required>
+                                <option value="">Cargando departamentos...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="env-municipio" class="form-label">Municipio</label>
+                            <select class="form-select" id="env-municipio" required>
+                                <option value="">Selecciona un departamento</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="ubicacion-elegida">
+                        <i class="bi bi-house-door-fill" aria-hidden="true"></i>
+                        <span id="env-ubicacion">Bogotá</span> -
+                        <a href="#env-departamento" id="env-cambiar">Cambiar</a>
+                    </div>
+                    <label class="form-label" for="env-via">Dirección</label>
+                    <div class="direccion-fila">
+                        <select class="form-select" id="env-via" required>
+                            <option value="">Selecciona</option>
+                            <option value="Calle">Calle</option>
+                            <option value="Carrera">Carrera</option>
+                            <option value="Avenida">Avenida</option>
+                            <option value="Diagonal">Diagonal</option>
+                            <option value="Transversal">Transversal</option>
+                        </select>
+                        <input type="text" class="form-control" id="env-numero-via" placeholder="Ej: 4C" aria-label="Número de la vía" required>
+                        <span aria-hidden="true">#</span>
+                        <input type="text" class="form-control" id="env-numero-2" placeholder="12" aria-label="Número final" required>
+                    </div>
+                    <input type="text" class="form-control mb-3" id="env-direccion-completa" placeholder="Dirección" aria-label="Dirección Completa" readonly>
+                    <div class="mb-3">
+                        <label for="env-complemento" class="form-label">Información adicional (ej.: apto. 202)</label>
+                        <input type="text" class="form-control" id="env-complemento" placeholder="Dirección complementaria">
+                        <small class="texto-ayuda">No se permiten los caracteres: &lt; &gt; ? + " ; % </small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="env-barrio" class="form-label">Barrio</label>
+                        <input type="text" class="form-control" id="env-barrio" placeholder="Barrio de residencia" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="env-destinatario" class="form-label">Destinatario</label>
+                        <input type="text" class="form-control" id="env-destinatario" required>
+                    </div>
+                    <fieldset class="mb-3">
+                        <legend class="form-label">Método de entrega</legend>
+                        <label class="metodo-entrega" for="env-metodo-estandar">
+                            <input type="radio" name="metodo-entrega" id="env-metodo-estandar" value="Estándar" checked>
+                            <span class="metodo-entrega-nombre">Coordinadora Estándar</span>
+                            <span class="metodo-entrega-precio" id="env-precio">$ 12.000</span>
+                        </label>
+                    </fieldset>
+                    <button type="submit" class="btn-paso">IR PARA EL PAGO</button>
+                </form>
+            </section>
+
+            <!-- paso 3: pago -->
+            <section class="paso-tarjeta paso-bloqueado" id="paso-3">
+                <div class="paso-encabezado">
+                    <span class="paso-circulo">3</span>
+                    <h2 class="paso-titulo">Pago</h2>
+                </div>
+
+                <form class="paso-cuerpo" id="form-pago" hidden>
+                    <p class="paso-descripcion">Selecciona un método de pago</p>
+
+                    <!-- Cupón de regalo -->
+                    <button type="button" class="btn-cupon-regalo" id="btn-cupon-regalo" aria-expanded="false"
+                        aria-controls="cupon-regalo">
+                        Utilizar un cupón de regalo
+                    </button>
+                    <div class="cupon-regalo" id="cupon-regalo" hidden>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="pago-cupon" placeholder="Código del cupón"
+                                aria-label="Código del cupón de regalo">
+                            <button type="button" class="btn-aplicar-cupon" id="btn-aplicar-cupon">Aplicar</button>
+                        </div>
+                        <small class="texto-ayuda" id="pago-cupon-mensaje" aria-live="polite"></small>
+                    </div>
+
+                    <div class="pago-contenedor">
+                        <div class="pago-metodos" role="group" aria-label="Métodos de pago">
+                            <button type="button" class="metodo-pago activo" data-metodo="pse" aria-pressed="true">
+                                <i class="bi bi-bank2" aria-hidden="true"></i>
+                                <span class="metodo-pago-texto">
+                                    <strong>PSE</strong>
+                                    <small>Débito desde tu banco</small>
+                                </span>
+                            </button>
+                            <button type="button" class="metodo-pago" data-metodo="tarjeta" aria-pressed="false">
+                                <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
+                                <span class="metodo-pago-texto">
+                                    <strong>Tarjeta crédito / débito</strong>
+                                    <small>Visa, Mastercard, Amex, Diners</small>
+                                </span>
+                            </button>
+                            <button type="button" class="metodo-pago" data-metodo="efecty" aria-pressed="false">
+                                <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                                <span class="metodo-pago-texto">
+                                    <strong>Efecty</strong>
+                                    <small>Paga en efectivo</small>
+                                </span>
+                            </button>
+                        </div>
+
+                        <div class="pago-detalle">
+
+                            <div class="pago-panel" id="panel-pse">
+                                <h3 class="pago-panel-titulo">Pago con PSE</h3>
+                                <p class="pago-texto">
+                                    Paga desde tu cuenta de ahorros o corriente. Al continuar te llevaremos al sitio
+                                    seguro de tu banco para confirmar el pago.
+                                </p>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="pse-persona" class="form-label">Tipo de persona</label>
+                                        <select class="form-select campo-pago" id="pse-persona">
+                                            <option value="Natural">Persona natural</option>
+                                            <option value="Juridica">Persona jurídica</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="pago-banco" class="form-label">Banco</label>
+                                        <select class="form-select campo-pago" id="pago-banco">
+                                            <option value="">Selecciona tu banco</option>
+                                            <option value="Bancolombia">Bancolombia</option>
+                                            <option value="Davivienda">Davivienda</option>
+                                            <option value="Banco de Bogotá">Banco de Bogotá</option>
+                                            <option value="Nu">Nu</option>
+                                            <option value="Nequi">Nequi</option>
+                                            <option value="DaviPlata">DaviPlata</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="pse-tipo-documento" class="form-label">Tipo de documento</label>
+                                        <select class="form-select campo-pago" id="pse-tipo-documento">
+                                            <option value="CC">CC - Cédula de Ciudadanía</option>
+                                            <option value="CE">CE - Cédula de Extranjería</option>
+                                            <option value="NIT">NIT</option>
+                                            <option value="PA">PA - Pasaporte</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="pse-documento" class="form-label">Número de documento</label>
+                                        <input type="text" class="form-control campo-pago" id="pse-documento"
+                                            inputmode="numeric" pattern="[0-9]{6,12}"
+                                            title="Solo números, entre 6 y 12 dígitos">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="pse-correo" class="form-label">Correo para el comprobante</label>
+                                    <input type="email" class="form-control campo-pago" id="pse-correo"
+                                        autocomplete="email">
+                                </div>
+
+                                <p class="pago-nota">
+                                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                                    Coliber no guarda los datos de tu cuenta bancaria.
+                                </p>
+                            </div>
+
+                           
+                            <div class="pago-panel" id="panel-tarjeta" hidden>
+                                <h3 class="pago-panel-titulo">Tarjeta de crédito o débito</h3>
+
+                                <div class="marcas-tarjeta" aria-label="Tarjetas aceptadas">
+                                    <span class="marca-tarjeta">VISA</span>
+                                    <span class="marca-tarjeta">Mastercard</span>
+                                    <span class="marca-tarjeta">AMEX</span>
+                                    <span class="marca-tarjeta">Diners</span>
+                                </div>
+
+                                <fieldset class="mb-3">
+                                    <legend class="form-label">Tipo de tarjeta</legend>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="tar-tipo" id="tar-credito"
+                                            value="credito" checked>
+                                        <label class="form-check-label" for="tar-credito">Crédito</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="tar-tipo" id="tar-debito"
+                                            value="debito">
+                                        <label class="form-check-label" for="tar-debito">Débito</label>
+                                    </div>
+                                </fieldset>
+
+                                <div class="mb-3">
+                                    <label for="tar-numero" class="form-label">Número de la tarjeta</label>
+                                    <div class="campo-con-icono">
+                                        <input type="text" class="form-control campo-pago" id="tar-numero"
+                                            inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000"
+                                            autocomplete="cc-number">
+                                        <span class="tar-marca" id="tar-marca" aria-hidden="true"></span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="tar-nombre" class="form-label">Nombre del titular (como aparece en la
+                                        tarjeta)</label>
+                                    <input type="text" class="form-control campo-pago" id="tar-nombre"
+                                        autocomplete="cc-name">
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label for="tar-vence" class="form-label">Vence (MM/AA)</label>
+                                        <input type="text" class="form-control campo-pago" id="tar-vence"
+                                            maxlength="5" placeholder="MM/AA" inputmode="numeric"
+                                            autocomplete="cc-exp">
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label for="tar-cvv" class="form-label">Código de seguridad (CVV)</label>
+                                        <input type="password" class="form-control campo-pago" id="tar-cvv"
+                                            inputmode="numeric" maxlength="4" autocomplete="cc-csc">
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="tar-tipo-documento" class="form-label">Tipo de documento</label>
+                                        <select class="form-select campo-pago" id="tar-tipo-documento">
+                                            <option value="CC">CC - Cédula de Ciudadanía</option>
+                                            <option value="CE">CE - Cédula de Extranjería</option>
+                                            <option value="PA">PA - Pasaporte</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="tar-documento" class="form-label">Documento del titular</label>
+                                        <input type="text" class="form-control campo-pago" id="tar-documento"
+                                            inputmode="numeric" pattern="[0-9]{6,12}"
+                                            title="Solo números, entre 6 y 12 dígitos">
+                                    </div>
+                                </div>
+
+                                <div class="mb-3" id="tar-cuotas-grupo">
+                                    <label for="tar-cuotas" class="form-label">Número de cuotas</label>
+                                    <select class="form-select" id="tar-cuotas">
+                                        <option value="1">1 cuota</option>
+                                        <option value="3">3 cuotas</option>
+                                        <option value="6">6 cuotas</option>
+                                        <option value="12">12 cuotas</option>
+                                        <option value="24">24 cuotas</option>
+                                        <option value="36">36 cuotas</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="pago-panel" id="panel-efecty" hidden>
+                                <h3 class="pago-panel-titulo">Pago en efectivo con Efecty</h3>
+                                <p class="pago-texto">
+                                    Generamos un código de pago y tu pedido queda reservado por 48 horas.
+                                    Paga en cualquier punto Efecty del país.
+                                </p>
+
+                                <ol class="pago-pasos">
+                                    <li>Pulsa <strong>Generar código de pago</strong>.</li>
+                                    <li>Acércate a un punto Efecty y entrega el código con tu documento.</li>
+                                    <li>Paga el valor exacto y guarda el comprobante.</li>
+                                </ol>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="efecty-documento" class="form-label">Número de documento</label>
+                                        <input type="text" class="form-control campo-pago" id="efecty-documento"
+                                            inputmode="numeric" pattern="[0-9]{6,12}"
+                                            title="Solo números, entre 6 y 12 dígitos">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="efecty-celular" class="form-label">Celular</label>
+                                        <input type="tel" class="form-control campo-pago" id="efecty-celular"
+                                            inputmode="numeric" pattern="[0-9]{10}"
+                                            title="Escribe un número de 10 dígitos">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pago-resumen-pedido">
+                                <h3 class="pago-resumen-titulo">Resumen del pedido</h3>
+                                <div class="pago-fila">
+                                    <span>Subtotal</span>
+                                    <span id="pago-subtotal">$ 0</span>
+                                </div>
+                                <div class="pago-fila">
+                                    <span>Descuentos</span>
+                                    <span id="pago-descuento">$ 0</span>
+                                </div>
+                                <div class="pago-fila">
+                                    <span>Envío</span>
+                                    <span id="pago-envio">$ 0</span>
+                                </div>
+                                <div class="pago-fila pago-total">
+                                    <span>Total a pagar</span>
+                                    <strong id="pago-total">$ 0</strong>
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="pago-terminos" required>
+                                <label class="form-check-label" for="pago-terminos">
+                                    Acepto los <a href="#">términos y condiciones</a> y la política de privacidad.
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn-paso" id="btn-pagar">CONTINUAR Y HACER EL PAGO</button>
+                            <div class="pago-resultado" id="pago-resultado" aria-live="polite" hidden></div>
+
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+
+    <footer class="footer-coliber">
+
+        <div class="footer-contenido">
+
+            <div class="footer-marca">
+
+                <a href="inicio.html" class="footer-logo">
+                    <img src="../../IMG/logoblanco.png" alt="Logo de Coliber">
+                </a>
+
+                <p class="footer-eslogan">
+                    Historias que nos unen, libros que nos transforman.
+                </p>
+
+            </div>
+
+            <div class="footer-informacion">
+
+                <h3>Explora y conoce Coliber</h3>
+
+                <a href="#">Novedades Editoriales</a>
+                <a href="#">Autores Colombianos</a>
+                <a href="#">Conoce Coliber</a>
+                <a href="#">Términos y Condiciones del Servicio</a>
+
+            </div>
+
+            <div class="footer-seguridad">
+
+                <i class="bi bi-shield-lock-fill"></i>
+                <span>Compra 100% Segura</span>
+
+                <div class="footer-redes">
+
+                    <h3>Síguenos en Redes</h3>
+
+                    <div class="footer-iconos">
+
+                        <a href="https://wa.me/573001234567" target="_blank" rel="noopener noreferrer"
+                            aria-label="WhatsApp">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"
+                            aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a href="mailto:colibercolombia@gmail.com" aria-label="Correo electrónico">
+                            <i class="bi bi-envelope-fill"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="footer-inferior">
+            <p>© 2026 Coliber - Generation Colombia.</p>
+        </div>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../JS/finalizarCompra.js"></script>
+</body>
+</html>
