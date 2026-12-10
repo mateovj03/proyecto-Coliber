@@ -37,7 +37,7 @@
 }
 
 .paso-indicador.activo {
-    color: var(--verde-oscuro);
+    color: var(--morado);
     font-weight: 700;
 }
 
@@ -55,7 +55,7 @@
 
 .paso-indicador.activo .paso-numero,
 .paso-tarjeta:not(.paso-bloqueado) .paso-circulo {
-    background: var(--verde-principal);
+    background: var(--morado);
     color: #fff;
 }
 
@@ -84,6 +84,7 @@
 
 .paso-titulo {
     margin: 0;
+    color: var(--azul);
     font-size: 1.5rem;
 }
 
@@ -99,12 +100,12 @@
 .paso-editar {
     margin-left: auto;
     background: transparent;
-    color: var(--verde-oscuro);
+    color: var(--morado);
 }
 
 .btn-paso,
 .btn-aplicar-cupon {
-    background: var(--verde-principal);
+    background: var(--morado);
     color: #fff;
     padding: 11px 18px;
 }
@@ -157,8 +158,8 @@
 }
 
 .metodo-pago.activo {
-    border-color: var(--verde-principal);
-    background: #effbf9;
+    border-color: var(--morado);
+    background: #f4effa;
 }
 
 .metodo-pago-texto {
@@ -179,7 +180,7 @@
 .pago-resultado {
     margin-top: 12px;
     border-radius: 8px;
-    background: #eafaf7;
+    background: #f4effa;
     padding: 12px;
 }
 
