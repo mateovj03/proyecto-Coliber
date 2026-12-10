@@ -1,0 +1,211 @@
+/* Página de finalización de compra */
+.btn-volver-resumen {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 24px;
+    border-radius: 8px;
+    background-color: var(--azul);
+    color: var(--blanco);
+    font-weight: 600;
+}
+
+.btn-volver-resumen:hover {
+    background-color: var(--morado);
+    color: var(--blanco);
+}
+
+.checkout-pagina {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.checkout-pasos {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+}
+
+.paso-indicador {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #777;
+}
+
+.paso-indicador.activo {
+    color: var(--verde-oscuro);
+    font-weight: 700;
+}
+
+.paso-numero,
+.paso-circulo {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #ddd;
+    color: #555;
+}
+
+.paso-indicador.activo .paso-numero,
+.paso-tarjeta:not(.paso-bloqueado) .paso-circulo {
+    background: var(--verde-principal);
+    color: #fff;
+}
+
+.checkout-contenedor {
+    display: grid;
+    gap: 18px;
+}
+
+.paso-tarjeta {
+    background: #fff;
+    border: 1px solid #e3e8e7;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.paso-bloqueado {
+    opacity: 0.72;
+}
+
+.paso-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.paso-titulo {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.paso-editar,
+.btn-cupon-regalo,
+.btn-aplicar-cupon,
+.btn-paso {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.paso-editar {
+    margin-left: auto;
+    background: transparent;
+    color: var(--verde-oscuro);
+}
+
+.btn-paso,
+.btn-aplicar-cupon {
+    background: var(--verde-principal);
+    color: #fff;
+    padding: 11px 18px;
+}
+
+.direccion-fila {
+    display: grid;
+    grid-template-columns: 130px 1fr 20px 1fr;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.ubicacion-elegida {
+    margin: 12px 0;
+}
+
+.metodo-entrega {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.metodo-entrega-precio {
+    margin-left: auto;
+}
+
+.pago-contenedor {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.35fr) 1fr;
+    gap: 20px;
+}
+
+.pago-metodos {
+    display: grid;
+    gap: 10px;
+}
+
+.metodo-pago {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    padding: 12px;
+    text-align: left;
+}
+
+.metodo-pago.activo {
+    border-color: var(--verde-principal);
+    background: #effbf9;
+}
+
+.metodo-pago-texto {
+    display: grid;
+}
+
+.pago-fila {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+}
+
+.pago-total {
+    border-top: 1px solid #ddd;
+    padding-top: 10px;
+}
+
+.pago-resultado {
+    margin-top: 12px;
+    border-radius: 8px;
+    background: #eafaf7;
+    padding: 12px;
+}
+
+.marcas-tarjeta {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.marca-tarjeta {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 4px 8px;
+}
+
+@media (max-width: 768px) {
+    .checkout-pasos {
+        gap: 10px;
+    }
+
+    .paso-nombre {
+        display: none;
+    }
+
+    .direccion-fila,
+    .pago-contenedor {
+        grid-template-columns: 1fr;
+    }
+}

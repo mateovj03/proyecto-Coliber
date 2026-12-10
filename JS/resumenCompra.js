@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const CLAVE_CARRITO = "coliber-carrito-v1"
     const COSTO_ENVIO = 12000;
-    const PAGINA_CATALOGO = "catalogo.html";
+    const PAGINA_FINALIZAR_COMPRA = "finalizarCompra.html";
     const listaProductos = document.getElementById("resumen-lista");
     const mensajeVacio = document.getElementById("resumen-vacio");
     const encabezadoTabla = document.querySelector(".encabezado-tabla");
@@ -180,9 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        alert("Compra exitosa, gracias por tu pedidio en Coliber");
-        guardarCarrito([]);
-        window.location.href = PAGINA_CATALOGO;
+        window.location.href = PAGINA_FINALIZAR_COMPRA;
     });
 
     window.addEventListener("storage", (event) => {
