@@ -94,8 +94,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const errorConfirmarPassword = document.getElementById("reg-confirm-password-error");
         const mensajeRegistro = document.getElementById("mensajeRegistro");
         const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        const claveRegistros = "coliber-registros-v1";
-
         formularioRegistro.addEventListener("submit", async (event) => {
             event.preventDefault();
 
@@ -133,49 +131,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 contrasena: password.value
             };
 
-          try {
+            try {
+                await window.ColiberApi.registrar({
+                    nombre: nombre.value.trim(),
+                    correo: correo.value.trim(),
+                    contrasena: password.value
+                });
 
-            const userCredential =
-                await createUserWithEmailAndPassword(
-                    auth,
-                    correo.value.trim(),
-                    password.value
-                );
-
-            const user = userCredential.user;
-
-            await updateProfile(user, {
-                displayName: nombre.value.trim()
-            });
-
-            localStorage.setItem(
-                "usuarioNombre",
-                nombre.value.trim()
-            );
-
-            localStorage.setItem(
-                "usuarioCorreo",
-                correo.value.trim()
-            );
-
-            localStorage.setItem(
-                "usuarioUID",
-                user.uid
-            );
-
-            localStorage.setItem(
-                "usuarioTelefono",
-                telefono.value.trim()
-            );
-
-        }
-                    
-                catch (error) {
+                localStorage.setItem("usuarioNombre", nombre.value.trim());
+                localStorage.setItem("usuarioCorreo", correo.value.trim());
+                localStorage.setItem("usuarioTelefono", telefono.value.trim());
+            } catch (error) {
                 mensajeRegistro.classList.add("text-danger");
                 if (error.name === "QuotaExceededError") {
                     mensajeRegistro.textContent = "No hay espacio disponible para guardar el registro.";
-                } else if (error instanceof SyntaxError) {
-                    mensajeRegistro.textContent = "No se pudieron leer los registros guardados.";
                 } else {
                     mensajeRegistro.textContent = error.message || "No se pudo guardar el registro.";
                 }

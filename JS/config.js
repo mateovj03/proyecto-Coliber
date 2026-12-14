@@ -1,5 +1,5 @@
 const enMiComputador = ['localhost', '127.0.0.1'].includes(location.hostname);
 
-export const API_URL = enMiComputador
+window.API_URL = enMiComputador
     ? 'http://localhost:8080'
-    : 'https://proyecto-coliber-backend.onrender.com/';
+    : 'https://proyecto-coliber-backend.onrender.com';

@@ -1,7 +1,6 @@
 import {
     initializeApp
-}
-from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 
 import {
     getAuth,
@@ -26,9 +25,6 @@ const firebaseConfig = {
     messagingSenderId: "950292873584",
     appId: "1:950292873584:web:45cc9d03d06c2e2c4b0fb5"
 };
-
-
-// Inicio
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -58,44 +54,38 @@ onAuthStateChanged(auth, (user) => {
 const googleBtn = document.getElementById("google-login-btn");
 
 if (googleBtn) {
-
     googleBtn.addEventListener("click", async () => {
-
         try {
-
             const provider = new GoogleAuthProvider();
-
-            const result = await signInWithPopup(
-                auth,
-                provider
-            );
-
+            const result = await signInWithPopup(auth, provider);
             const user = result.user;
 
-            guardarUsuarioSesion(user);
+            localStorage.setItem("usuarioNombre", user.displayName || "");
+            localStorage.setItem("usuarioCorreo", user.email || "");
+            localStorage.setItem("usuarioFoto", user.photoURL || "");
+            localStorage.setItem("usuarioUID", user.uid);
 
-            alert(`Bienvenido ${user.displayName}`);
+            window.actualizarUsuarioNav();
 
-            location.reload();
+            const offcanvasUnete = document.getElementById("offcanvasUnete");
+            if (offcanvasUnete && window.bootstrap) {
+                window.bootstrap.Offcanvas.getOrCreateInstance(offcanvasUnete).hide();
+            }
 
+            alert(`Bienvenido ${user.displayName || "a Coliber"}`);
         } catch (error) {
-
-            if (
-                error.code ===
-                "auth/popup-closed-by-user"
-            ) {
+            if (error.code === "auth/popup-closed-by-user") {
                 return;
             }
 
             console.error(error);
-
-            alert(
-                "No se pudo iniciar sesión con Google."
-            );
+            alert("No se pudo iniciar sesión con Google.");
         }
     });
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+    window.actualizarUsuarioNav();
 
 // Registro de Usuario Manual
 
@@ -285,3 +275,15 @@ if (formularioLogin) {
     );
 }
 
+    const foto = localStorage.getItem("usuarioFoto");
+    const fotoUsuario = document.getElementById("foto-usuario");
+    const iconoUsuario = document.getElementById("icono-usuario");
+
+    if (fotoUsuario && foto) {
+        fotoUsuario.src = foto;
+        fotoUsuario.classList.remove("d-none");
+        if (iconoUsuario) {
+            iconoUsuario.style.display = "none";
+        }
+    }
+});

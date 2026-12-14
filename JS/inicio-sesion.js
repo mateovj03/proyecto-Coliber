@@ -117,10 +117,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const errorCorreo = document.getElementById("login-email-error");
     const errorContrasena = document.getElementById("login-password-error");
     const mensajeLogin = document.getElementById("mensajeLogin");
-    const claveRegistros = "coliber-registros-v1";
     const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    formularioLogin.addEventListener("submit", (event) => {
+    formularioLogin.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         const correoIngresado = correo.value.trim().toLowerCase();
@@ -144,30 +143,17 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        let registros;
-
+        let respuesta;
         try {
-            const guardados = localStorage.getItem(claveRegistros);
-            registros = guardados ? JSON.parse(guardados) : [];
+            respuesta = await window.ColiberApi.iniciarSesion({
+                correo: correoIngresado,
+                contrasena: contrasenaIngresada
+            });
         } catch (error) {
-            console.error("No se pudieron leer los registros:", error);
-            mensajeLogin.classList.add("text-danger");
-            mensajeLogin.textContent = "No se pudieron validar tus datos. Intenta nuevamente.";
-            return;
-        }
-
-        const usuarioEncontrado = Array.isArray(registros)
-            && registros.find((registro) =>
-                registro.correo
-                && registro.correo.toLowerCase() === correoIngresado
-                && registro.contrasena === contrasenaIngresada
-            );
-
-        if (!usuarioEncontrado) {
             correo.classList.add("is-invalid");
             contrasena.classList.add("is-invalid");
             mensajeLogin.classList.add("text-danger");
-            mensajeLogin.textContent = "El correo o la contrasena no son validos.";
+            mensajeLogin.textContent = error.message || "El correo o la contrasena no son validos.";
             return;
         }
 
@@ -175,8 +161,11 @@ document.addEventListener("DOMContentLoaded", () => {
         contrasena.classList.remove("is-invalid");
         correo.removeAttribute("aria-invalid");
         contrasena.removeAttribute("aria-invalid");
-        localStorage.setItem("usuarioNombre", usuarioEncontrado.nombre);
-        localStorage.setItem("usuarioCorreo", usuarioEncontrado.correo);
+        localStorage.setItem("coliber-token", respuesta.token);
+        localStorage.setItem("usuarioNombre", respuesta.usuario.nombre);
+        localStorage.setItem("usuarioCorreo", respuesta.usuario.correo);
+        localStorage.setItem("usuarioTelefono", respuesta.usuario.telefono || "");
+        localStorage.setItem("usuarioRol", respuesta.usuario.rol);
         window.actualizarUsuarioNav();
         if (typeof window.aplicarEstadoComunidad === "function") {
             window.aplicarEstadoComunidad();
