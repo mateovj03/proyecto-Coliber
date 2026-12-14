@@ -5,8 +5,17 @@ import {
 import {
     getAuth,
     GoogleAuthProvider,
-    signInWithPopup
-} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+    signInWithPopup,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile,
+    signOut,
+    onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+
+// Configuración de nuestro Firebase
 
 const firebaseConfig = {
     apiKey: "AIzaSyCdO26UYecjc41AZylP4yIQeOBmPzCebgI",
@@ -19,6 +28,28 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+
+window.cerrarSesionFirebase = () => signOut(auth);
+
+const guardarUsuarioSesion = (user) => {
+    localStorage.setItem("usuarioNombre", user.displayName || "");
+    localStorage.setItem("usuarioCorreo", user.email || "");
+    localStorage.setItem("usuarioFoto", user.photoURL || "");
+    localStorage.setItem("usuarioUID", user.uid);
+
+    if (typeof window.actualizarUsuarioNav === "function") {
+        window.actualizarUsuarioNav();
+    }
+};
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        guardarUsuarioSesion(user);
+    }
+});
+
+
+// ingreso con Google
 
 const googleBtn = document.getElementById("google-login-btn");
 
@@ -55,6 +86,194 @@ if (googleBtn) {
 
 document.addEventListener("DOMContentLoaded", () => {
     window.actualizarUsuarioNav();
+
+// Registro de Usuario Manual
+
+const formularioRegistro =
+    document.getElementById("form-registro");
+
+if (formularioRegistro) {
+
+    formularioRegistro.addEventListener(
+        "submit",
+        async (event) => {
+
+            event.preventDefault();
+
+            const nombre =
+                document.getElementById("reg-nombre");
+
+            const correo =
+                document.getElementById("reg-email");
+
+            const telefono =
+                document.getElementById("reg-telefono");
+
+            const password =
+                document.getElementById("reg-password");
+
+            const confirmarPassword =
+                document.getElementById("reg-confirm-password");
+
+            const mensajeRegistro =
+                document.getElementById("mensajeRegistro");
+
+            mensajeRegistro.textContent = "";
+
+            if (
+                password.value !==
+                confirmarPassword.value
+            ) {
+
+                mensajeRegistro.classList.add(
+                    "text-danger"
+                );
+
+                mensajeRegistro.textContent =
+                    "Las contraseñas no coinciden.";
+
+                return;
+            }
+
+            try {
+
+                const userCredential =
+                    await createUserWithEmailAndPassword(
+                        auth,
+                        correo.value.trim(),
+                        password.value
+                    );
+
+                const user =
+                    userCredential.user;
+
+                await updateProfile(user, {
+                    displayName:
+                        nombre.value.trim()
+                });
+
+                localStorage.setItem(
+                    "usuarioNombre",
+                    nombre.value.trim()
+                );
+
+                localStorage.setItem(
+                    "usuarioCorreo",
+                    correo.value.trim()
+                );
+
+                localStorage.setItem(
+                    "usuarioUID",
+                    user.uid
+                );
+
+                localStorage.setItem(
+                    "usuarioTelefono",
+                    telefono.value.trim()
+                );
+
+                alert(
+                    "Registro exitoso. Bienvenido a Coliber."
+                );
+
+                formularioRegistro.reset();
+
+                location.reload();
+
+            } catch (error) {
+
+                console.error(error);
+
+                mensajeRegistro.classList.add(
+                    "text-danger"
+                );
+
+                switch (error.code) {
+
+                    case "auth/email-already-in-use":
+                        mensajeRegistro.textContent =
+                            "Este correo ya se encuentra registrado.";
+                        break;
+
+                    case "auth/invalid-email":
+                        mensajeRegistro.textContent =
+                            "El correo no es válido.";
+                        break;
+
+                    case "auth/weak-password":
+                        mensajeRegistro.textContent =
+                            "La contraseña es demasiado débil.";
+                        break;
+
+                    default:
+                        mensajeRegistro.textContent =
+                            "No fue posible crear la cuenta.";
+                }
+            }
+        }
+    );
+}
+
+
+
+// Ingreso con Usuario y Contraseña
+
+const formularioLogin =
+    document.getElementById("form-login");
+
+if (formularioLogin) {
+
+    formularioLogin.addEventListener(
+        "submit",
+        async (event) => {
+
+            event.preventDefault();
+
+            const correo =
+                document.getElementById("login-email");
+
+            const password =
+                document.getElementById("login-password");
+
+            const mensajeLogin =
+                document.getElementById("mensajeLogin");
+
+            mensajeLogin.textContent = "";
+
+            try {
+
+                const userCredential =
+                    await signInWithEmailAndPassword(
+                        auth,
+                        correo.value.trim(),
+                        password.value
+                    );
+
+                const user =
+                    userCredential.user;
+
+                guardarUsuarioSesion(user);
+
+                alert(
+                    "Inicio de sesión correcto."
+                );
+
+                location.reload();
+
+            } catch (error) {
+
+                console.error(error);
+
+                mensajeLogin.classList.add(
+                    "text-danger"
+                );
+
+                mensajeLogin.textContent =
+                    "Correo o contraseña incorrectos.";
+            }
+        }
+    );
+}
 
     const foto = localStorage.getItem("usuarioFoto");
     const fotoUsuario = document.getElementById("foto-usuario");
