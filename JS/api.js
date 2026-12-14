@@ -12,10 +12,19 @@
             cabeceras.set('Authorization', `Bearer ${token}`);
         }
 
-        const respuesta = await fetch(`${API_URL}${ruta}`, {
-            ...opciones,
-            headers: cabeceras
-        });
+        let respuesta;
+        try {
+            respuesta = await fetch(`${API_URL}${ruta}`, {
+                ...opciones,
+                headers: cabeceras
+            });
+        } catch (error) {
+            const errorConexion = new Error(
+                'No se pudo conectar con el servidor. Revisa tu conexión o la configuración CORS.'
+            );
+            errorConexion.causa = error;
+            throw errorConexion;
+        }
 
         let datos = null;
         const texto = await respuesta.text();
