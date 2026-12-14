@@ -331,3 +331,39 @@ botonesClubes.forEach(boton => {
     });
 
 });
+
+const CONFIG = {
+    usarBackend: false, // API  a true
+    apiUrl: "http://localhost:8080/api/comunidad"
+};
+
+function tieneSesionActiva() {
+    return Boolean(
+        localStorage.getItem("coliberToken") ||
+        localStorage.getItem("usuarioNombre") ||
+        localStorage.getItem("usuarioCorreo")
+    );
+}
+
+function aplicarEstadoComunidad() {
+    const aviso = document.getElementById("aviso-sesion-comunidad");
+    const zonaAutenticada = document.getElementById("zona-autenticada-comunidad");
+    const autenticado = tieneSesionActiva();
+
+    if (!aviso || !zonaAutenticada) return;
+
+    if (autenticado) {
+        aviso.classList.add("d-none");
+        zonaAutenticada.classList.remove("d-none");
+        renderizarPublicaciones();
+    } else {
+        aviso.classList.remove("d-none");
+        zonaAutenticada.classList.add("d-none");
+    }
+}
+
+window.aplicarEstadoComunidad = aplicarEstadoComunidad;
+
+document.addEventListener("DOMContentLoaded", () => {
+    aplicarEstadoComunidad();
+});

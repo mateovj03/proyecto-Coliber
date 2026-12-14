@@ -1,9 +1,14 @@
 window.actualizarUsuarioNav = () => {
     const nombreCompleto = localStorage.getItem("usuarioNombre");
     const foto = localStorage.getItem("usuarioFoto");
+    const correo = localStorage.getItem("usuarioCorreo");
+    const uid = localStorage.getItem("usuarioUID");
     const textoUsuario = document.querySelector(".usuario span");
     const fotoUsuario = document.getElementById("foto-usuario");
     const iconoUsuario = document.getElementById("icono-usuario");
+    const botonUsuario = document.getElementById("boton-usuario");
+    const flechaUsuario = document.getElementById("flecha-usuario");
+    const sesionActiva = Boolean(nombreCompleto || correo || uid);
 
     if (textoUsuario) {
         const primerNombre = nombreCompleto ? nombreCompleto.trim().split(/\s+/)[0] : "";
@@ -11,9 +16,27 @@ window.actualizarUsuarioNav = () => {
     }
 
     if (fotoUsuario) {
-        if (foto) {
-            fotoUsuario.src = foto;
+        fotoUsuario.onload = () => {
             fotoUsuario.classList.remove("d-none");
+            if (iconoUsuario) {
+                iconoUsuario.style.display = "none";
+            }
+        };
+
+        fotoUsuario.onerror = () => {
+            fotoUsuario.removeAttribute("src");
+            fotoUsuario.classList.add("d-none");
+            if (iconoUsuario) {
+                iconoUsuario.style.display = "";
+            }
+        };
+
+        if (foto) {
+            fotoUsuario.referrerPolicy = "no-referrer";
+            fotoUsuario.alt = nombreCompleto
+                ? `Foto de perfil de ${nombreCompleto}`
+                : "Foto de perfil";
+            fotoUsuario.src = foto;
         } else {
             fotoUsuario.removeAttribute("src");
             fotoUsuario.classList.add("d-none");
@@ -23,10 +46,57 @@ window.actualizarUsuarioNav = () => {
     if (iconoUsuario) {
         iconoUsuario.style.display = foto ? "none" : "";
     }
+
+    if (botonUsuario) {
+        botonUsuario.removeAttribute("data-bs-toggle");
+        botonUsuario.removeAttribute("data-bs-target");
+        botonUsuario.removeAttribute("aria-controls");
+
+        if (sesionActiva) {
+            botonUsuario.setAttribute("data-bs-toggle", "dropdown");
+            botonUsuario.setAttribute("aria-expanded", "false");
+        } else {
+            botonUsuario.setAttribute("data-bs-toggle", "offcanvas");
+            botonUsuario.setAttribute("data-bs-target", "#offcanvasUnete");
+            botonUsuario.setAttribute("aria-controls", "offcanvasUnete");
+            botonUsuario.setAttribute("aria-expanded", "false");
+        }
+    }
+
+    if (flechaUsuario) {
+        flechaUsuario.classList.toggle("d-none", !sesionActiva);
+    }
 };
 
 document.addEventListener("DOMContentLoaded", () => {
     window.actualizarUsuarioNav();
+
+    const botonCerrarSesion = document.getElementById("cerrar-sesion");
+
+    if (botonCerrarSesion) {
+        botonCerrarSesion.addEventListener("click", async () => {
+            try {
+                if (typeof window.cerrarSesionFirebase === "function") {
+                    await window.cerrarSesionFirebase();
+                }
+            } catch (error) {
+                console.error("No se pudo cerrar la sesión de Firebase:", error);
+                alert("No se pudo cerrar la sesión. Intenta nuevamente.");
+                return;
+            }
+
+            [
+                "coliberToken",
+                "usuarioNombre",
+                "usuarioCorreo",
+                "usuarioFoto",
+                "usuarioUID"
+            ].forEach(clave => localStorage.removeItem(clave));
+
+            window.actualizarUsuarioNav();
+            window.location.reload();
+        });
+    }
 });
 
 window.addEventListener("storage", (event) => {
@@ -108,6 +178,9 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("usuarioNombre", usuarioEncontrado.nombre);
         localStorage.setItem("usuarioCorreo", usuarioEncontrado.correo);
         window.actualizarUsuarioNav();
+        if (typeof window.aplicarEstadoComunidad === "function") {
+            window.aplicarEstadoComunidad();
+        }
         mensajeLogin.textContent = "";
         formularioLogin.reset();
         alert("Inicio de sesión exitoso.");

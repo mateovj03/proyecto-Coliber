@@ -9,7 +9,9 @@ import {
     signInWithPopup,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
-    updateProfile
+    updateProfile,
+    signOut,
+    onAuthStateChanged
 }
 from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
@@ -31,6 +33,25 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
+window.cerrarSesionFirebase = () => signOut(auth);
+
+const guardarUsuarioSesion = (user) => {
+    localStorage.setItem("usuarioNombre", user.displayName || "");
+    localStorage.setItem("usuarioCorreo", user.email || "");
+    localStorage.setItem("usuarioFoto", user.photoURL || "");
+    localStorage.setItem("usuarioUID", user.uid);
+
+    if (typeof window.actualizarUsuarioNav === "function") {
+        window.actualizarUsuarioNav();
+    }
+};
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        guardarUsuarioSesion(user);
+    }
+});
+
 
 // ingreso con Google
 
@@ -51,30 +72,7 @@ if (googleBtn) {
 
             const user = result.user;
 
-            localStorage.setItem(
-                "usuarioNombre",
-                user.displayName || ""
-            );
-
-            localStorage.setItem(
-                "usuarioCorreo",
-                user.email || ""
-            );
-
-            localStorage.setItem(
-                "usuarioFoto",
-                user.photoURL || ""
-            );
-
-            localStorage.setItem(
-                "usuarioUID",
-                user.uid
-            );
-            localStorage.setItem("usuarioNombre", user.displayName);
-            localStorage.setItem("usuarioCorreo", user.email);
-            localStorage.setItem("usuarioFoto", user.photoURL);
-            localStorage.setItem("usuarioUID", user.uid);
-            window.actualizarUsuarioNav();
+            guardarUsuarioSesion(user);
 
             alert(`Bienvenido ${user.displayName}`);
 
@@ -264,20 +262,7 @@ if (formularioLogin) {
                 const user =
                     userCredential.user;
 
-                localStorage.setItem(
-                    "usuarioUID",
-                    user.uid
-                );
-
-                localStorage.setItem(
-                    "usuarioCorreo",
-                    user.email || ""
-                );
-
-                localStorage.setItem(
-                    "usuarioNombre",
-                    user.displayName || ""
-                );
+                guardarUsuarioSesion(user);
 
                 alert(
                     "Inicio de sesión correcto."
@@ -300,65 +285,3 @@ if (formularioLogin) {
     );
 }
 
-
-
-// Visualización de Usuario
-
-document.addEventListener(
-    "DOMContentLoaded",
-    () => {
-
-        const nombreCompleto =
-            localStorage.getItem(
-                "usuarioNombre"
-            );
-
-        const foto =
-            localStorage.getItem(
-                "usuarioFoto"
-            );
-
-        if (!nombreCompleto) return;
-
-        const primerNombre =
-            nombreCompleto.split(" ")[0];
-
-        const textoUsuario =
-            document.querySelector(
-                ".usuario span"
-            );
-
-        if (textoUsuario) {
-
-            textoUsuario.textContent =
-                primerNombre;
-        }
-
-        const fotoUsuario =
-            document.getElementById(
-                "foto-usuario"
-            );
-
-        const iconoUsuario =
-            document.getElementById(
-                "icono-usuario"
-            );
-
-        if (
-            fotoUsuario &&
-            foto
-        ) {
-
-            fotoUsuario.src = foto;
-
-            fotoUsuario.classList.remove(
-                "d-none"
-            );
-
-            if (iconoUsuario) {
-                iconoUsuario.style.display =
-                    "none";
-            }
-        }
-    }
-);

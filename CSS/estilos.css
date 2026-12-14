@@ -145,6 +145,18 @@ a {
     box-shadow: 0 4px 10px rgba(187, 82, 194, 0.2);
 }
 
+#cerrar-sesion {
+    color: var(--azul);
+    background-color: transparent;
+}
+
+#cerrar-sesion:hover,
+#cerrar-sesion:focus,
+#cerrar-sesion:active {
+    color: var(--azul);
+    background-color: rgba(187, 82, 194, 0.12);
+}
+
 .acciones-superiores {
     display: flex;
     align-items: center;
