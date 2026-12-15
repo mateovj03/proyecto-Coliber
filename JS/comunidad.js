@@ -8,6 +8,26 @@ let publicaciones =
     JSON.parse(localStorage.getItem("publicaciones"))
     || [];
 
+function obtenerClaveLikesUsuario() {
+    const usuarioId =
+        localStorage.getItem("usuarioUID")
+        || localStorage.getItem("usuarioCorreo")
+        || localStorage.getItem("usuarioNombre")
+        || localStorage.getItem("coliber-token");
+
+    return usuarioId
+        ? `likes-${encodeURIComponent(usuarioId)}`
+        : null;
+}
+
+function obtenerLikesUsuario() {
+    const clave = obtenerClaveLikesUsuario();
+
+    return clave
+        ? JSON.parse(localStorage.getItem(clave) || "[]")
+        : [];
+}
+
 renderizarPublicaciones();
 
 if (form) {
@@ -81,6 +101,10 @@ function renderizarPublicaciones() {
 
     }
 
+    const likesUsuario = new Set(
+        obtenerLikesUsuario().map(String)
+    );
+
     publicaciones.forEach(post => {
 
         if (!post.comentarios) {
@@ -122,7 +146,9 @@ function renderizarPublicaciones() {
 
                 <div class="acciones-post">
 
-                    <button onclick="darLike(${post.id})">
+                    <button
+                        onclick="darLike(${post.id})"
+                        ${likesUsuario.has(String(post.id)) ? "disabled" : ""}>
 
                         ❤️ ${post.likes}
 
@@ -186,6 +212,18 @@ window.darLike = function(id) {
         );
 
     if (!publicacion) return;
+
+    const claveLikes = obtenerClaveLikesUsuario();
+    if (!claveLikes) return;
+
+    const likesUsuario = obtenerLikesUsuario().map(String);
+    if (likesUsuario.includes(String(id))) return;
+
+    likesUsuario.push(String(id));
+    localStorage.setItem(
+        claveLikes,
+        JSON.stringify(likesUsuario)
+    );
 
     publicacion.likes++;
 

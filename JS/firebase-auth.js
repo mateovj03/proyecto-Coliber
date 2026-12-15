@@ -63,13 +63,15 @@ if (googleBtn) {
             localStorage.setItem("usuarioUID", user.uid);
 
             window.actualizarUsuarioNav();
+            if (typeof window.aplicarEstadoComunidad === "function") {
+                window.aplicarEstadoComunidad();
+            }
 
             const offcanvasUnete = document.getElementById("offcanvasUnete");
             if (offcanvasUnete && window.bootstrap) {
                 window.bootstrap.Offcanvas.getOrCreateInstance(offcanvasUnete).hide();
             }
 
-            alert(`Bienvenido ${user.displayName || "a Coliber"}`);
         } catch (error) {
             if (error.code === "auth/popup-closed-by-user") {
                 return;
