@@ -74,7 +74,7 @@ if (googleBtn) {
 
             guardarUsuarioSesion(user);
 
-            alert(`Bienvenido ${user.displayName}`);
+            
 
             location.reload();
 
