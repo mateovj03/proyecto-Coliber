@@ -156,3 +156,9 @@
 .n8n-chat .coliber-nav-actions .coliber-nav-btn {
     margin-top: 0;
 }
+
+/* Cierra la ventana al hacer clic fuera del chatbot */
+.n8n-chat.chatbot-cerrado .chat-window,
+.n8n-chat.chatbot-cerrado .chat-window-wrapper {
+    display: none !important;
+}

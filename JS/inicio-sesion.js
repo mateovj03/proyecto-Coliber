@@ -86,7 +86,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             [
-                "coliberToken",
+                "coliber-token",
+                "usuarioId",
                 "usuarioNombre",
                 "usuarioCorreo",
                 "usuarioFoto",
@@ -162,17 +163,18 @@ document.addEventListener("DOMContentLoaded", () => {
         correo.removeAttribute("aria-invalid");
         contrasena.removeAttribute("aria-invalid");
         localStorage.setItem("coliber-token", respuesta.token);
+        localStorage.setItem("usuarioId", respuesta.usuario.idUsuario);
         localStorage.setItem("usuarioNombre", respuesta.usuario.nombre);
         localStorage.setItem("usuarioCorreo", respuesta.usuario.correo);
         localStorage.setItem("usuarioTelefono", respuesta.usuario.telefono || "");
         localStorage.setItem("usuarioRol", respuesta.usuario.rol);
+        localStorage.setItem("usuarioUID", respuesta.usuario.id || respuesta.usuario.uid || respuesta.usuario.correo);
         window.actualizarUsuarioNav();
         if (typeof window.aplicarEstadoComunidad === "function") {
             window.aplicarEstadoComunidad();
         }
         mensajeLogin.textContent = "";
         formularioLogin.reset();
-        alert("Inicio de sesión exitoso.");
 
         const offcanvasUnete = document.getElementById("offcanvasUnete");
         if (offcanvasUnete && window.bootstrap) {

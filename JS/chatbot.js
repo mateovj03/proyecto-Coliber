@@ -131,3 +131,27 @@ createChat({
 });
 
 transformarEnlacesEnBotones("#chat-coliber");
+
+document.addEventListener("click", (evento) => {
+    const chat = document.querySelector(".n8n-chat");
+
+    if (!chat) return;
+    if (evento.target.closest("#chat-coliber, .n8n-chat")) return;
+
+    chat.classList.add("chatbot-cerrado");
+
+    const botonCerrar = chat.querySelector(
+        '[aria-label*="cerrar" i], [aria-label*="close" i], [data-action="close"], .chat-window-close'
+    );
+
+    if (botonCerrar) {
+        botonCerrar.click();
+    }
+});
+
+document.addEventListener("pointerdown", (evento) => {
+    if (evento.target.closest("#chat-coliber, .n8n-chat")) {
+        const chat = document.querySelector(".n8n-chat");
+        if (chat) chat.classList.remove("chatbot-cerrado");
+    }
+});

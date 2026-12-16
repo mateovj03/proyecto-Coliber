@@ -103,8 +103,8 @@ document.addEventListener("DOMContentLoaded", () => {
         catch (error) { alert(error.message || 'No se pudo actualizar el carrito.'); }
         mostrarResumen();
     }
-    function eliminarItem(id) {
-        try { window.ColiberCarritoDatos.eliminar(id); }
+    async function eliminarItem(id) {
+        try { await window.ColiberCarritoDatos.eliminar(id); }
         catch { alert('No se pudo eliminar el libro del carrito.'); }
     }
 
@@ -139,4 +139,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener('coliber:carrito-actualizado', mostrarResumen);
 
     mostrarResumen();
+    window.ColiberCarritoDatos.sincronizar().catch((error) => {
+        console.error("No se pudo cargar el carrito de la cuenta:", error);
+        alert(error.message || "No se pudo cargar el carrito de la cuenta.");
+    });
 });
