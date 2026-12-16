@@ -45,22 +45,41 @@ document.addEventListener("DOMContentLoaded", () => {
         const sesion = obtenerSesionApi();
         if (!sesion) return;
 
-        const carrito = await window.ColiberApi.obtenerCarrito(sesion.idUsuario);
+        const carrito = await window.ColiberApi.obtenerCarrito(
+            sesion.idUsuario,
+            window.ColiberLibros.leer()
+        );
         guardarCarrito(carrito);
         renderizarCarrito();
     }
 
+    let sincronizacionInicial = Promise.resolve();
+
     async function agregar(libro, cantidad) {
         const libros = window.ColiberLibros.leer();
         const libroInventario = libros.find((item) => String(item.id) === String(libro.id));
-        if (!libroInventario || Number(libroInventario.stock) < cantidad) {
+        const sesion = obtenerSesionApi();
+        if (!sesion && (!libroInventario || Number(libroInventario.stock) < cantidad)) {
             throw new Error("No hay suficientes unidades disponibles.");
         }
 
-        const sesion = obtenerSesionApi();
         if (sesion) {
-            await window.ColiberApi.agregarAlCarrito(sesion.idUsuario, libro.id, cantidad);
-            guardarCarrito(await window.ColiberApi.obtenerCarrito(sesion.idUsuario));
+            await sincronizacionInicial;
+            const detalle = await window.ColiberApi.agregarAlCarrito(sesion.idUsuario, libro.id, cantidad);
+            const carrito = leerCarrito();
+            const existente = carrito.find((item) => String(item.id) === String(libro.id));
+            if (existente) {
+                existente.cantidad = Number(detalle.cantidad);
+            } else {
+                carrito.push({
+                    id: libro.id,
+                    nombre: libro.nombre,
+                    precio: libro.precio,
+                    foto: libro.foto || libro.imagen,
+                    cantidad: Number(detalle.cantidad)
+                });
+            }
+            guardarCarrito(carrito);
         } else {
             const carrito = leerCarrito();
             const existente = carrito.find((item) => String(item.id) === String(libro.id));
@@ -78,8 +97,10 @@ document.addEventListener("DOMContentLoaded", () => {
             guardarCarrito(carrito);
         }
 
-        libroInventario.stock -= cantidad;
-        window.ColiberLibros.guardar(libros);
+        if (libroInventario) {
+            libroInventario.stock -= cantidad;
+            window.ColiberLibros.guardar(libros);
+        }
         renderizarCarrito();
         if (typeof window.mostrarCatalogo === "function") window.mostrarCatalogo();
         if (typeof window.mostrarProductos === "function") window.mostrarProductos();
@@ -163,7 +184,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let nuevaCantidad = Number(carrito[indexItem].cantidad);
         const stockOriginal = libroInv ? Number(libroInv.stock) : null;
         if (operacion === 'aumentar') {
-            if (!libroInv || libroInv.stock > 0) {
+            if (sesion || (libroInv && libroInv.stock > 0)) {
                 nuevaCantidad += 1;
                 if (libroInv) libroInv.stock -= 1;
             } else {
@@ -189,7 +210,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (sesion && nuevaCantidad > 0) {
             try {
-                await window.ColiberApi.actualizarCantidadCarrito(sesion.idUsuario, idLibro, nuevaCantidad);
+                const detalle = await window.ColiberApi.actualizarCantidadCarrito(
+                    sesion.idUsuario,
+                    idLibro,
+                    nuevaCantidad
+                );
+                carrito[indexItem].cantidad = Number(detalle.cantidad);
             } catch (error) {
                 if (libroInv) libroInv.stock = stockOriginal;
                 alert(error.message);
@@ -197,17 +223,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        if (sesion) {
-            try {
-                carrito = await window.ColiberApi.obtenerCarrito(sesion.idUsuario);
-            } catch (error) {
-                if (libroInv) libroInv.stock = stockOriginal;
-                alert(error.message);
-                return;
-            }
-        }
         guardarCarrito(carrito);
-        window.ColiberLibros.guardar(libros);
+        if (libroInv) window.ColiberLibros.guardar(libros);
 
         renderizarCarrito();
         if (typeof mostrarCatalogo === "function") mostrarCatalogo();
@@ -228,7 +245,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (sesion) {
                 try {
                     await window.ColiberApi.eliminarDelCarrito(sesion.idUsuario, idLibro);
-                    carrito = await window.ColiberApi.obtenerCarrito(sesion.idUsuario);
                 } catch (error) {
                     alert(error.message);
                     return;
@@ -239,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (libroInv) libroInv.stock += cantidadEliminada;
 
             guardarCarrito(carrito);
-            window.ColiberLibros.guardar(libros);
+            if (libroInv) window.ColiberLibros.guardar(libros);
 
             renderizarCarrito();
             if (typeof mostrarCatalogo === "function") mostrarCatalogo();
@@ -311,7 +327,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     renderizarCarrito();
-    refrescarCarritoApi().catch((error) => {
+    sincronizacionInicial = refrescarCarritoApi();
+    sincronizacionInicial.catch((error) => {
         console.error("No se pudo cargar el carrito de la cuenta:", error);
         alert(error.message || "No se pudo cargar el carrito de la cuenta.");
     });

@@ -41,7 +41,10 @@ document.addEventListener("DOMContentLoaded", () => {
     async function refrescarCarritoApi() {
         const sesion = obtenerSesionApi();
         if (!sesion) return;
-        guardarCarrito(await window.ColiberApi.obtenerCarrito(sesion.idUsuario));
+        guardarCarrito(await window.ColiberApi.obtenerCarrito(
+            sesion.idUsuario,
+            window.ColiberLibros.leer()
+        ));
         mostrarResumen();
     }
 
@@ -132,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let nuevaCantidad = Number(carrito[indexItem].cantidad);
         const stockOriginal = libroInv ? Number(libroInv.stock) : null;
         if (operacion === "aumentar") {
-            if (!libroInv || libroInv.stock > 0) {
+            if (sesion || (libroInv && libroInv.stock > 0)) {
                 nuevaCantidad += 1;
                 if (libroInv) libroInv.stock -= 1;
             } else {
@@ -159,7 +162,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (sesion && nuevaCantidad > 0) {
             try {
-                await window.ColiberApi.actualizarCantidadCarrito(sesion.idUsuario, idLibro, nuevaCantidad);
+                const detalle = await window.ColiberApi.actualizarCantidadCarrito(
+                    sesion.idUsuario,
+                    idLibro,
+                    nuevaCantidad
+                );
+                carrito[indexItem].cantidad = Number(detalle.cantidad);
             } catch (error) {
                 if (libroInv) libroInv.stock = stockOriginal;
                 alert(error.message);
@@ -167,18 +175,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        if (sesion) {
-            try {
-                guardarCarrito(await window.ColiberApi.obtenerCarrito(sesion.idUsuario));
-            } catch (error) {
-                if (libroInv) libroInv.stock = stockOriginal;
-                alert(error.message);
-                return;
-            }
-        } else {
-            guardarCarrito(carrito);
-        }
-        window.ColiberLibros.guardar(libros);
+        guardarCarrito(carrito);
+        if (libroInv) window.ColiberLibros.guardar(libros);
         mostrarResumen();
     }
 
@@ -191,11 +189,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (indexItem === -1) return;
 
+        const cantidadEliminada = Number(carrito[indexItem].cantidad) || 0;
         const sesion = obtenerSesionApi();
         if (sesion) {
             try {
                 await window.ColiberApi.eliminarDelCarrito(sesion.idUsuario, idLibro);
-                guardarCarrito(await window.ColiberApi.obtenerCarrito(sesion.idUsuario));
+                carrito.splice(indexItem, 1);
+                guardarCarrito(carrito);
             } catch (error) {
                 alert(error.message);
                 return;
@@ -205,8 +205,10 @@ document.addEventListener("DOMContentLoaded", () => {
             guardarCarrito(carrito);
         }
 
-        if (libroInv) libroInv.stock += Number(carrito[indexItem].cantidad) || 0;
-        window.ColiberLibros.guardar(libros);
+        if (libroInv) {
+            libroInv.stock += cantidadEliminada;
+            window.ColiberLibros.guardar(libros);
+        }
         mostrarResumen();
     }
 

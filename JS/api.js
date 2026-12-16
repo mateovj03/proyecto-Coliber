@@ -29,11 +29,18 @@
         let datos = null;
         const texto = await respuesta.text();
         if (texto) {
-            datos = JSON.parse(texto);
+            try {
+                datos = JSON.parse(texto);
+            } catch {
+                datos = texto;
+            }
         }
 
         if (!respuesta.ok) {
-            const error = new Error(datos?.message || datos?.mensaje || 'No se pudo completar la solicitud.');
+            const mensaje = typeof datos === 'string'
+                ? datos
+                : datos?.message || datos?.mensaje || 'No se pudo completar la solicitud.';
+            const error = new Error(mensaje);
             error.estado = respuesta.status;
             error.datos = datos;
             throw error;
@@ -86,7 +93,7 @@
                 method: 'DELETE'
             });
         },
-        async obtenerCarrito(idUsuario) {
+        async obtenerCarrito(idUsuario, librosDisponibles) {
             let detalles;
             try {
                 detalles = await solicitud(`/api/carrito?idUsuario=${encodeURIComponent(idUsuario)}`);
@@ -95,7 +102,11 @@
                 throw error;
             }
 
-            const libros = await solicitud('/api/libros');
+            let libros = librosDisponibles;
+            if (!libros || detalles.some((detalle) =>
+                !libros.some((libro) => String(libro.id) === String(detalle.idLibro)))) {
+                libros = await solicitud('/api/libros');
+            }
             const librosPorId = new Map(libros.map((libro) => [String(libro.id), libro]));
 
             return detalles.map((detalle) => {
