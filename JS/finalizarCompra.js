@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
             codigo ? "El cupón será validado al confirmar el pedido." : "Ingresa un código.";
     });
 
-    formPago.addEventListener("submit", (evento) => {
+    formPago.addEventListener("submit", async (evento) => {
         evento.preventDefault();
         if (pedidoFinalizado) return;
 
@@ -229,25 +229,94 @@ document.addEventListener("DOMContentLoaded", () => {
         const metodoActivo = document.querySelector(".metodo-pago.activo");
         const resultado = document.getElementById("pago-resultado");
         const botonPagar = document.getElementById("btn-pagar");
+        const idUsuario = localStorage.getItem("usuarioId");
 
-        localStorage.removeItem(CLAVE_CARRITO);
-        pedidoFinalizado = true;
-        botonPagar.style.display = "none";
+        if (!idUsuario) {
+            resultado.hidden = false;
+            resultado.textContent = "Inicia sesión con tu correo para registrar el pedido.";
+            return;
+        }
+
+        botonPagar.disabled = true;
         resultado.hidden = false;
-        resultado.textContent =
-            `¡Gracias por tu compra! Pedido finalizado con ` +
-            `${metodoActivo.textContent.trim().replace(/\s+/g, " ")}.`;
-        formPago.reset();
-        formPago.querySelectorAll("input, select").forEach((campo) => {
-            campo.disabled = true;
-        });
-        metodosPago.forEach((boton) => {
-            boton.disabled = true;
-        });
+        resultado.textContent = "Guardando tu pedido...";
 
-        window.setTimeout(() => {
-            window.location.href = "inicio.html";
-        }, 3000);
+        try {
+            const departamento = departamentoSelect.options[departamentoSelect.selectedIndex];
+            const municipio = municipioSelect.options[municipioSelect.selectedIndex];
+            const direccionCreada = await window.ColiberApi.crearDireccion(idUsuario, {
+                departamento: departamento.textContent,
+                ciudad: municipio.textContent,
+                barrio: document.getElementById("env-barrio").value.trim(),
+                direccion: document.getElementById("env-direccion-completa").value.trim(),
+                detallesDireccion: [
+                    document.getElementById("env-complemento").value.trim(),
+                    `Destinatario: ${document.getElementById("env-destinatario").value.trim()}`
+                ].filter(Boolean).join(". "),
+                codigoPostal: ""
+            });
+
+            const subtotal = carritoPedido.reduce((total, item) =>
+                total + (Number(item.precio) || 0) * (Number(item.cantidad) || 0), 0);
+            const descuento = 0;
+            const costoEnvio = COSTO_ENVIO;
+            const total = subtotal - descuento + costoEnvio;
+            const metodoPago = metodoActivo.textContent.trim().replace(/\s+/g, " ");
+
+            const pedidoCreado = await window.ColiberApi.crearPedido({
+                fechaPedido: null,
+                estado: "Pendiente",
+                referencia: `COL-${Date.now()}`,
+                subtotal,
+                descuento,
+                costoEnvio,
+                total,
+                metodoPago,
+                idUsuario,
+                idDireccion: direccionCreada.idDireccion,
+                detalles: []
+            });
+
+            const idPedido = pedidoCreado.IDPedido || pedidoCreado.idPedido || pedidoCreado.id;
+            if (!idPedido) {
+                throw new Error("El pedido fue creado, pero no se recibió su identificador.");
+            }
+
+            for (const item of carritoPedido) {
+                const precio = Number(item.precio) || 0;
+                const cantidad = Number(item.cantidad) || 0;
+                await window.ColiberApi.crearDetallePedido(idPedido, {
+                    cantidad,
+                    precioUnitario: precio,
+                    subtotal: precio * cantidad,
+                    idLibro: Number(item.id)
+                });
+            }
+
+            try {
+                await window.ColiberApi.vaciarCarrito(idUsuario);
+            } catch (error) {
+                console.warn("No se pudo vaciar el carrito remoto:", error);
+            }
+            localStorage.removeItem(CLAVE_CARRITO);
+            pedidoFinalizado = true;
+            botonPagar.style.display = "none";
+            resultado.textContent =
+                `¡Gracias por tu compra! Pedido ${idPedido} registrado con ${metodoPago}.`;
+            formPago.reset();
+            formPago.querySelectorAll("input, select").forEach((campo) => {
+                campo.disabled = true;
+            });
+            metodosPago.forEach((boton) => {
+                boton.disabled = true;
+            });
+            window.setTimeout(() => {
+                window.location.href = "inicio.html";
+            }, 3000);
+        } catch (error) {
+            botonPagar.disabled = false;
+            resultado.textContent = error.message || "No se pudo registrar el pedido.";
+        }
     });
 
     cargarDepartamentos();

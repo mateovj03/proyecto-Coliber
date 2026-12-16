@@ -138,6 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     contrasena: password.value
                 });
 
+                localStorage.setItem("usuarioId", respuesta.idUsuario);
                 localStorage.setItem("usuarioNombre", nombre.value.trim());
                 localStorage.setItem("usuarioCorreo", correo.value.trim());
                 localStorage.setItem("usuarioTelefono", telefono.value.trim());

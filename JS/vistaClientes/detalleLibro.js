@@ -121,7 +121,7 @@ function obtenerCantidad() {
     return cantidad;
 }
 
-function agregarDetalleAlCarrito(cantidad, abrirCarrito) {
+async function agregarDetalleAlCarrito(cantidad, abrirCarrito) {
     const libros = window.ColiberLibros.leer();
     const libro = libros.find(item => item && String(item.id) === idLibro);
     if (!libro || Number(libro.stock) < cantidad) {
@@ -129,40 +129,13 @@ function agregarDetalleAlCarrito(cantidad, abrirCarrito) {
         return false;
     }
 
-    let carrito;
     try {
-        const guardado = localStorage.getItem("coliber-carrito-v1");
-        carrito = guardado ? JSON.parse(guardado) : [];
-        if (!Array.isArray(carrito)) carrito = [];
-    } catch {
-        carrito = [];
-    }
-
-    const item = carrito.find(item => String(item.id) === idLibro);
-    libro.stock -= cantidad; // Mismo descuento de inventario que usa el catálogo actual.
-    if (item) {
-        item.cantidad += cantidad;
-    } else {
-        carrito.push({
-            id: libro.id,
-            nombre: libro.nombre,
-            precio: libro.precio,
-            foto: libro.foto,
-            cantidad
-        });
-    }
-
-    try {
-        localStorage.setItem("coliber-carrito-v1", JSON.stringify(carrito));
-        window.ColiberLibros.guardar(libros);
-    } catch {
-        alert("No se pudo actualizar el carrito. Inténtalo de nuevo.");
+        await window.ColiberCarrito.agregar(libro, cantidad);
+    } catch (error) {
+        alert(error.message || "No se pudo actualizar el carrito. Inténtalo de nuevo.");
         return false;
     }
 
-    if (window.ColiberCarrito && typeof window.ColiberCarrito.actualizar === "function") {
-        window.ColiberCarrito.actualizar();
-    }
     mostrarDetalle();
     if (abrirCarrito) {
         const panel = document.getElementById("offcanvasWithBothOptions");
@@ -176,9 +149,9 @@ botonComprarDetalle.addEventListener("click", () => {
     if (cantidad !== null) agregarDetalleAlCarrito(cantidad, true);
 });
 
-botonComprarAhora.addEventListener("click", () => {
+botonComprarAhora.addEventListener("click", async () => {
     const cantidad = obtenerCantidad();
-    if (cantidad !== null && agregarDetalleAlCarrito(cantidad, false)) {
+    if (cantidad !== null && await agregarDetalleAlCarrito(cantidad, false)) {
         window.location.href = "resumenCompra.html";
     }
 });

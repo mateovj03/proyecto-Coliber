@@ -43,6 +43,11 @@
     }
 
     window.ColiberApi = {
+        sesionActiva() {
+            const idUsuario = localStorage.getItem('usuarioId');
+            const token = localStorage.getItem('coliber-token');
+            return idUsuario && token ? { idUsuario, token } : null;
+        },
         registrar(datos) {
             return solicitud('/api/auth/registro', {
                 method: 'POST',
@@ -57,6 +62,80 @@
         },
         listarLibros() {
             return solicitud('/api/libros');
+        },
+        crearDireccion(idUsuario, datos) {
+            return solicitud(`/api/direcciones/cliente/${encodeURIComponent(idUsuario)}`, {
+                method: 'POST',
+                body: JSON.stringify(datos)
+            });
+        },
+        crearPedido(datos) {
+            return solicitud('/pedidos', {
+                method: 'POST',
+                body: JSON.stringify(datos)
+            });
+        },
+        crearDetallePedido(idPedido, datos) {
+            return solicitud(`/pedidos/${idPedido}/detalles`, {
+                method: 'POST',
+                body: JSON.stringify(datos)
+            });
+        },
+        vaciarCarrito(idUsuario) {
+            return solicitud(`/api/carrito?idUsuario=${encodeURIComponent(idUsuario)}`, {
+                method: 'DELETE'
+            });
+        },
+        async obtenerCarrito(idUsuario) {
+            let detalles;
+            try {
+                detalles = await solicitud(`/api/carrito?idUsuario=${encodeURIComponent(idUsuario)}`);
+            } catch (error) {
+                if (error.estado === 404) return [];
+                throw error;
+            }
+
+            const libros = await solicitud('/api/libros');
+            const librosPorId = new Map(libros.map((libro) => [String(libro.id), libro]));
+
+            return detalles.map((detalle) => {
+                const libro = librosPorId.get(String(detalle.idLibro));
+                if (!libro) {
+                    throw new Error(`El libro ${detalle.idLibro} del carrito ya no está disponible.`);
+                }
+
+                return {
+                    id: libro.id,
+                    nombre: libro.nombre,
+                    autor: libro.autor,
+                    precio: Number(libro.precio),
+                    foto: libro.imagen,
+                    cantidad: Number(detalle.cantidad)
+                };
+            });
+        },
+        agregarAlCarrito(idUsuario, idLibro, cantidad) {
+            const parametros = new URLSearchParams({
+                idUsuario,
+                idLibro: String(idLibro),
+                cantidad: String(cantidad)
+            });
+            return solicitud(`/api/carrito?${parametros}`, { method: 'POST' });
+        },
+        actualizarCantidadCarrito(idUsuario, idLibro, cantidad) {
+            const parametros = new URLSearchParams({
+                idUsuario,
+                idLibro: String(idLibro),
+                cantidad: String(cantidad)
+            });
+            return solicitud(`/api/carrito?${parametros}`, { method: 'PUT' });
+        },
+        eliminarDelCarrito(idUsuario, idLibro) {
+            const parametros = new URLSearchParams({
+                idUsuario,
+                idLibro: String(idLibro)
+            });
+            return solicitud(`/api/carrito?${parametros}`, { method: 'DELETE' });
         }
     };
 })();
