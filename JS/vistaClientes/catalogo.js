@@ -89,7 +89,7 @@ function crearTarjeta(libro) {
         botonComprar.disabled = true;
         botonComprar.textContent = 'Añadiendo...';
         try {
-            const actualizado = await window.ColiberCarritoDatos.agregar(libro.id);
+            const actualizado = await window.ColiberCarritoDatos.agregar(libro);
             librosCatalogo = librosCatalogo.map(item => item.id === actualizado.id ? actualizado : item);
             const panel = document.getElementById('offcanvasWithBothOptions');
             if (window.bootstrap && panel) window.bootstrap.Offcanvas.getOrCreateInstance(panel).show();
