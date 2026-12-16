@@ -80,41 +80,19 @@ function crearTarjeta(libro) {
         botonComprar.textContent = "Agotado";
     }
 
-    botonComprar.addEventListener("click", () => {
-        let libros = window.ColiberLibros.leer();
-        let libroInv = libros.find(l => String(l.id) === String(libro.id));
-        if (!libroInv || libroInv.stock <= 0) return;
+    botonComprar.addEventListener("click", async () => {
+        botonComprar.disabled = true;
+        try {
+            await window.ColiberCarrito.agregar(libro, 1);
+            mostrarCatalogo();
 
-        let carrito = JSON.parse(localStorage.getItem("coliber-carrito-v1")) || [];
-        let itemCarrito = carrito.find(i => String(i.id) === String(libro.id));
-
-        libroInv.stock -= 1; // Descuenta stock al agregarlo
-
-        if (itemCarrito) {
-            itemCarrito.cantidad += 1;
-        } else {
-            carrito.push({
-                id: libroInv.id,
-                nombre: libroInv.nombre,
-                precio: libroInv.precio,
-                foto: libroInv.foto,
-                cantidad: 1
-            });
-        }
-
-        localStorage.setItem("coliber-carrito-v1", JSON.stringify(carrito));
-        window.ColiberLibros.guardar(libros);
-
-        mostrarCatalogo(); // Refresca catálogo para actualizar el stock visible
-        //se actualiza al instante
-        if (window.ColiberCarrito && typeof window.ColiberCarrito.actualizar === "function") {
-            window.ColiberCarrito.actualizar();
-        }
-
-        // abre el offcanvas automáticamente al hacer clic en añadir
-        const offcanvasEl = document.getElementById("offcanvasWithBothOptions");
-        if (window.bootstrap && offcanvasEl) {
-            window.bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl).show();
+            const offcanvasEl = document.getElementById("offcanvasWithBothOptions");
+            if (window.bootstrap && offcanvasEl) {
+                window.bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl).show();
+            }
+        } catch (error) {
+            alert(error.message || "No se pudo agregar el libro al carrito.");
+            botonComprar.disabled = false;
         }
     });
 

@@ -86,7 +86,8 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             [
-                "coliberToken",
+                "coliber-token",
+                "usuarioId",
                 "usuarioNombre",
                 "usuarioCorreo",
                 "usuarioFoto",
@@ -162,6 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
         correo.removeAttribute("aria-invalid");
         contrasena.removeAttribute("aria-invalid");
         localStorage.setItem("coliber-token", respuesta.token);
+        localStorage.setItem("usuarioId", respuesta.usuario.idUsuario);
         localStorage.setItem("usuarioNombre", respuesta.usuario.nombre);
         localStorage.setItem("usuarioCorreo", respuesta.usuario.correo);
         localStorage.setItem("usuarioTelefono", respuesta.usuario.telefono || "");
