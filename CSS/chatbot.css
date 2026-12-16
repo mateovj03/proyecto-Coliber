@@ -123,3 +123,36 @@
 .unete-abierto .n8n-chat {
     visibility: hidden;
 }
+
+
+.n8n-chat .coliber-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: linear-gradient(115deg, #2A2C8F 0%, #08866D 100%);
+    color: #FFFFFF !important;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 6px 16px rgba(8, 134, 109, 0.25);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.n8n-chat .coliber-nav-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+
+.n8n-chat .coliber-nav-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.n8n-chat .coliber-nav-actions .coliber-nav-btn {
+    margin-top: 0;
+}
