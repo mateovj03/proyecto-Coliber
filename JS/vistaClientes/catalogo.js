@@ -9,6 +9,10 @@ const botonSiguiente = document.querySelector("#catalogo-siguiente");
 const textoPagina = document.querySelector("#catalogo-pagina-actual");
 const librosPorPagina = 8;
 let paginaActual = 1;
+let librosCatalogo = [];
+let cargandoCatalogo = false;
+let catalogoCargado = false;
+const botonReintentarCatalogo = document.querySelector('#catalogo-reintentar');
 const precioCatalogo = new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
@@ -69,52 +73,30 @@ function crearTarjeta(libro) {
     botonComprar.type = "button";
     botonComprar.className = "catalogo-comprar";
     botonComprar.dataset.libroId = String(libro.id);
-    botonComprar.disabled = stock <= 0;
+    const limiteCarrito = window.ColiberCarritoDatos.cantidad(libro.id) >= stock;
+    botonComprar.disabled = stock <= 0 || limiteCarrito;
 
-    if (stock > 0) {
+    if (stock > 0 && !limiteCarrito) {
         const iconoCarrito = document.createElement("i");
         iconoCarrito.className = "bi bi-cart3";
         iconoCarrito.setAttribute("aria-hidden", "true");
         botonComprar.append(iconoCarrito, document.createTextNode(" Añadir al carrito"));
     } else {
-        botonComprar.textContent = "Agotado";
+        botonComprar.textContent = stock <= 0 ? 'Agotado' : 'En el carrito';
     }
 
-    botonComprar.addEventListener("click", () => {
-        let libros = window.ColiberLibros.leer();
-        let libroInv = libros.find(l => String(l.id) === String(libro.id));
-        if (!libroInv || libroInv.stock <= 0) return;
-
-        let carrito = JSON.parse(localStorage.getItem("coliber-carrito-v1")) || [];
-        let itemCarrito = carrito.find(i => String(i.id) === String(libro.id));
-
-        libroInv.stock -= 1; // Descuenta stock al agregarlo
-
-        if (itemCarrito) {
-            itemCarrito.cantidad += 1;
-        } else {
-            carrito.push({
-                id: libroInv.id,
-                nombre: libroInv.nombre,
-                precio: libroInv.precio,
-                foto: libroInv.foto,
-                cantidad: 1
-            });
-        }
-
-        localStorage.setItem("coliber-carrito-v1", JSON.stringify(carrito));
-        window.ColiberLibros.guardar(libros);
-
-        mostrarCatalogo(); // Refresca catálogo para actualizar el stock visible
-        //se actualiza al instante
-        if (window.ColiberCarrito && typeof window.ColiberCarrito.actualizar === "function") {
-            window.ColiberCarrito.actualizar();
-        }
-
-        // abre el offcanvas automáticamente al hacer clic en añadir
-        const offcanvasEl = document.getElementById("offcanvasWithBothOptions");
-        if (window.bootstrap && offcanvasEl) {
-            window.bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl).show();
+    botonComprar.addEventListener("click", async () => {
+        botonComprar.disabled = true;
+        botonComprar.textContent = 'Añadiendo...';
+        try {
+            const actualizado = await window.ColiberCarritoDatos.agregar(libro.id);
+            librosCatalogo = librosCatalogo.map(item => item.id === actualizado.id ? actualizado : item);
+            const panel = document.getElementById('offcanvasWithBothOptions');
+            if (window.bootstrap && panel) window.bootstrap.Offcanvas.getOrCreateInstance(panel).show();
+        } catch (error) {
+            alert(error.message || 'No se pudo añadir el libro al carrito.');
+        } finally {
+            mostrarCatalogo();
         }
     });
 
@@ -133,9 +115,8 @@ function actualizarGeneros(libros) {
 }
 
 function mostrarCatalogo() {
-    const libros = window.ColiberLibros.leer()
-        .filter((libro) => libro && typeof libro.nombre === "string")
-        .reverse();
+    if (!catalogoCargado) return;
+    const libros = librosCatalogo;
     actualizarGeneros(libros);
     const busqueda = buscarCatalogo.value.trim().toLocaleLowerCase("es");
     const visibles = libros.filter((libro) => {
@@ -165,6 +146,7 @@ function mostrarCatalogo() {
     textoPagina.textContent = "Página " + paginaActual + " de " + totalPaginas;
 
     mensajeVacio.hidden = visibles.length > 0;
+    botonReintentarCatalogo.hidden = true;
     if (visibles.length === 0) {
         mensajeVacio.querySelector("h2").textContent = libros.length === 0
             ? "Aún no hay libros para mostrar"
@@ -208,8 +190,35 @@ filtroGenero.addEventListener("change", () => {
     mostrarCatalogo();
 });
 
-window.addEventListener("storage", (evento) => {
-    if (evento.key === window.ColiberLibros.clave) mostrarCatalogo();
-});
-mostrarCatalogo();
+async function cargarCatalogo() {
+    if (cargandoCatalogo) return;
+    cargandoCatalogo = true;
+    catalogoCargado = false;
+    listaCatalogo.setAttribute('aria-busy', 'true');
+    listaCatalogo.replaceChildren();
+    paginacionCatalogo.hidden = true;
+    contadorCatalogo.textContent = 'Cargando libros...';
+    mensajeVacio.hidden = false;
+    mensajeVacio.querySelector('h2').textContent = 'Cargando catálogo';
+    mensajeVacio.querySelector('p').textContent = 'Estamos consultando los libros disponibles.';
+    botonReintentarCatalogo.hidden = true;
+    try {
+        librosCatalogo = await window.ColiberLibros.listar();
+        catalogoCargado = true;
+        mostrarCatalogo();
+    } catch (error) {
+        contadorCatalogo.textContent = 'Catálogo no disponible';
+        mensajeVacio.querySelector('h2').textContent = 'No pudimos cargar el catálogo';
+        mensajeVacio.querySelector('p').textContent = error.message;
+        botonReintentarCatalogo.hidden = false;
+    } finally {
+        cargandoCatalogo = false;
+        listaCatalogo.setAttribute('aria-busy', 'false');
+    }
+}
+
+botonReintentarCatalogo.addEventListener('click', cargarCatalogo);
+window.addEventListener('coliber:carrito-actualizado', mostrarCatalogo);
+window.addEventListener('focus', cargarCatalogo);
+cargarCatalogo();
 

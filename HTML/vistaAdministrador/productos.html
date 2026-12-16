@@ -108,6 +108,8 @@
 
 
 
+                    <p id="productos-estado" role="status" aria-live="polite"></p>
+                    <button id="productos-reintentar" class="productos-boton productos-boton-secundario mb-3" type="button" hidden>Reintentar</button>
                     <div class="productos-tabla-contenedor">
                         <table class="productos-tabla">
                             <thead>
@@ -167,54 +169,25 @@
                     <form id="formNuevoProducto">
                         <div class="row g-3">
                             <div class="col-12">
-                                <label class="form-label" for="productoFotoArchivo">Foto del producto</label>
-                                <ul class="nav nav-tabs mb-2" id="fotoProductoTab" role="tablist">
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link active py-1 px-2 small" id="fotoProductoArchivoTab"
-                                            data-bs-toggle="tab" data-bs-target="#fotoProductoArchivoPane" type="button"
-                                            role="tab" aria-controls="fotoProductoArchivoPane" aria-selected="true">
-                                            Subir archivo
-                                        </button>
-                                    </li>
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link py-1 px-2 small" id="fotoProductoUrlTab"
-                                            data-bs-toggle="tab" data-bs-target="#fotoProductoUrlPane" type="button"
-                                            role="tab" aria-controls="fotoProductoUrlPane" aria-selected="false">
-                                            Usar URL
-                                        </button>
-                                    </li>
-                                </ul>
-                                <div class="tab-content" id="fotoProductoTabContent">
-                                    <div class="tab-pane fade show active" id="fotoProductoArchivoPane" role="tabpanel"
-                                        aria-labelledby="fotoProductoArchivoTab">
-                                        <input type="file" class="form-control" id="productoFotoArchivo"
-                                            accept="image/png,image/jpeg,image/webp">
-                                    </div>
-                                    <div class="tab-pane fade" id="fotoProductoUrlPane" role="tabpanel"
-                                        aria-labelledby="fotoProductoUrlTab">
-                                        <label for="productoFotoUrl" class="visually-hidden">URL de la foto</label>
-                                        <input type="url" class="form-control" id="productoFotoUrl"
-                                            placeholder="https://ejemplo.com/portada.jpg">
-                                    </div>
-                                </div>
+                                <label class="form-label" for="productoFotoUrl">URL de la portada (opcional)</label>
+                                <input type="url" class="form-control" id="productoFotoUrl" maxlength="255" placeholder="https://ejemplo.com/portada.jpg">
                             </div>
 
                             <div class="col-md-6">
                                 <label for="productoCategoria" class="form-label">Categoría</label>
-                                <input type="text" class="form-control" id="productoCategoria"
+                                <input type="text" class="form-control" id="productoCategoria" maxlength="80"
                                     placeholder="Ej. Ficción" required>
                             </div>
 
                             <div class="col-md-6">
                                 <label for="productoNombre" class="form-label">Nombre</label>
-                                <input type="text" class="form-control" id="productoNombre"
+                                <input type="text" class="form-control" id="productoNombre" maxlength="200"
                                     placeholder="Título del libro" required>
                             </div>
 
                             <div class="col-md-6">
                                 <label for="productoAutor" class="form-label">Autor</label>
-                                <input type="text" class="form-control" id="productoAutor"
-                                    placeholder="Nombre del autor" required>
+                                <select class="form-select" id="productoAutor" required><option value="">Selecciona un autor</option></select>
                             </div>
 
                             <div class="col-md-6">
@@ -227,28 +200,28 @@
 
                             <div class="col-md-6">
                                 <label for="productoPrecio" class="form-label">Precio</label>
-                                <input type="number" class="form-control" id="productoPrecio" min="0" step="0.01"
+                                <input type="number" class="form-control" id="productoPrecio" max="99999999.99" min="0" step="0.01"
                                     placeholder="Ej. 45000" required>
                             </div>
 
                             <div class="col-md-6">
                                 <label for="productoStock" class="form-label">Stock</label>
-                                <input type="number" class="form-control" id="productoStock" min="0" step="1"
+                                <input type="number" class="form-control" id="productoStock" max="2147483647" min="0" step="1"
                                     placeholder="Cantidad" required>
                             </div>
                             <div class="col-md-6">
                                 <label for="productoEditorial" class="form-label">Editorial (opcional)</label>
-                                <input type="text" class="form-control" id="productoEditorial"
+                                <input type="text" class="form-control" id="productoEditorial" maxlength="100"
                                     placeholder="Nombre de la editorial">
                             </div>
                             <div class="col-md-6">
-                                <label for="productoReferencia" class="form-label">Referencia (opcional)</label>
-                                <input type="text" class="form-control" id="productoReferencia"
-                                    placeholder="Ej. COL-NOV-001">
+                                <label for="productoIsbn" class="form-label">ISBN (opcional)</label>
+                                <input type="text" class="form-control" id="productoIsbn"
+                                    placeholder="Ej. 9788497592208" maxlength="20">
                             </div>
                             <div class="col-md-6">
                                 <label for="productoEdicion" class="form-label">Edición (opcional)</label>
-                                <input type="text" class="form-control" id="productoEdicion"
+                                <input type="text" class="form-control" id="productoEdicion" maxlength="50"
                                     placeholder="Ej. Primera edición">
                             </div>
                             <div class="col-md-6">
@@ -276,7 +249,10 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../../JS/libros-storage.js" defer></script>
+    <script src="../../JS/config.js"></script>
+    <script src="../../JS/api.js"></script>
+    <script src="../../JS/libros-api.js"></script>
+    <script src="../../JS/carrito-storage.js"></script>
     <script src="../../JS/vistaAdministrador/productos.js" defer></script>
 
 

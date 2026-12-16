@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const CLAVE_CARRITO = "coliber-carrito-v1";
+    const CLAVE_CARRITO = window.ColiberCarritoDatos.clave;
     const COSTO_ENVIO = 12000;
     const API_COLOMBIA = "https://api-colombia.com/api/v1";
 
@@ -17,15 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
         maximumFractionDigits: 0
     });
 
-    function leerCarrito() {
-        try {
-            const guardado = localStorage.getItem(CLAVE_CARRITO);
-            const carrito = guardado ? JSON.parse(guardado) : [];
-            return Array.isArray(carrito) ? carrito : [];
-        } catch {
-            return [];
-        }
-    }
+    function leerCarrito() { return window.ColiberCarritoDatos.leer(); }
 
     function mostrarResumenPedido() {
         const carrito = leerCarrito();
@@ -230,7 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const resultado = document.getElementById("pago-resultado");
         const botonPagar = document.getElementById("btn-pagar");
 
-        localStorage.removeItem(CLAVE_CARRITO);
+        window.ColiberCarritoDatos.vaciar();
         pedidoFinalizado = true;
         botonPagar.style.display = "none";
         resultado.hidden = false;

@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const CLAVE_CARRITO = "coliber-carrito-v1"
+    const CLAVE_CARRITO = window.ColiberCarritoDatos.clave
     const COSTO_ENVIO = 12000;
     const PAGINA_FINALIZAR_COMPRA = "finalizarCompra.html";
     const listaProductos = document.getElementById("resumen-lista");
@@ -20,18 +20,9 @@ document.addEventListener("DOMContentLoaded", () => {
     })
 
     //leer y guardar carrito
-    function leerCarrito() {
-        try {
-            const guardado = localStorage.getItem(CLAVE_CARRITO);
-            const carrito = guardado ? JSON.parse(guardado) : [];
-            return Array.isArray(carrito) ? carrito : [];
-        } catch {
-            return [];
-        }
-    }
-
-    function guardarCarrito(carrito) {
-        localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito))
+    function leerCarrito() { return window.ColiberCarritoDatos.leer(); }
+    function textoSeguro(valor) {
+        return String(valor).replace(/[&<>"']/g, letra => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[letra]));
     }
 
     //dibujar datos
@@ -63,7 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
             subtotal += totalItem;
 
             const portada = item.foto
-                ? `<img src="${item.foto}" alt="Portada de ${item.nombre}" class="resumen-item-imagen">`
+                ? `<img src="${textoSeguro(item.foto)}" alt="Portada de ${textoSeguro(item.nombre)}" class="resumen-item-imagen">`
                 : `<div class="resumen-item-imagen"></div>`;
             const fila = document.createElement("div");
             fila.className = "resumen-item";
@@ -71,7 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="resumen-item-producto">
                     ${portada}
                     <div>
-                        <h3 class="resumen-item-nombre">${item.nombre}</h3>
+                        <h3 class="resumen-item-nombre">${textoSeguro(item.nombre)}</h3>
                         <p class="resumen-item-detalle">Suministrado y entregado por Coliber</p>
                     </div>
                 </div>
@@ -107,52 +98,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    //cambiar cantidad
-    function cambiarCantidad(idLibro, operacion) {
-        const carrito = leerCarrito();
-        const libros = window.ColiberLibros.leer();
-
-        const libroInv = libros.find((l) => String(l.id) === String(idLibro));
-        const indexItem = carrito.findIndex((i) => String(i.id) === String(idLibro));
-
-        if (indexItem === -1 || !libroInv) return;
-
-        if (operacion === "aumentar") {
-            if (libroInv.stock > 0) {
-                carrito[indexItem].cantidad += 1;
-                libroInv.stock -= 1;
-            } else {
-                alert("No hay stock de este libro");
-                return;
-            }
-        } else {
-            carrito[indexItem].cantidad -= 1;
-            libroInv.stock += 1;
-
-            if (carrito[indexItem].cantidad <= 0) {
-                carrito.splice(indexItem, 1);
-            }
-        }
-
-        guardarCarrito(carrito);
-        window.ColiberLibros.guardar(libros);
+    async function cambiarCantidad(id, operacion) {
+        try { await window.ColiberCarritoDatos.cambiarCantidad(id, operacion === 'aumentar' ? 1 : -1); }
+        catch (error) { alert(error.message || 'No se pudo actualizar el carrito.'); }
         mostrarResumen();
     }
-
-    //eliminar producto
-    function eliminarItem(idLibro) {
-        const carrito = leerCarrito();
-        const libros = window.ColiberLibros.leer();
-        const indexItem = carrito.findIndex((i) => String(i.id) === String(idLibro));
-        const libroInv = libros.find((l) => String(l.id) === String(idLibro));
-
-        if (indexItem === -1) return;
-
-        if (libroInv) libroInv.stock += carrito[indexItem].cantidad;
-        carrito.splice(indexItem, 1);
-        guardarCarrito(carrito);
-        window.ColiberLibros.guardar(libros);
-        mostrarResumen();
+    function eliminarItem(id) {
+        try { window.ColiberCarritoDatos.eliminar(id); }
+        catch { alert('No se pudo eliminar el libro del carrito.'); }
     }
 
     //Clics en los botones de cada producto
@@ -183,11 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = PAGINA_FINALIZAR_COMPRA;
     });
 
-    window.addEventListener("storage", (event) => {
-        if (event.key === CLAVE_CARRITO) {
-            mostrarResumen();
-        }
-    });
+    window.addEventListener('coliber:carrito-actualizado', mostrarResumen);
 
     mostrarResumen();
 });
