@@ -148,7 +148,8 @@ function renderizarPublicaciones() {
 
                     <button
                         onclick="darLike(${post.id})"
-                        ${likesUsuario.has(String(post.id)) ? "disabled" : ""}>
+                        class="${likesUsuario.has(String(post.id)) ? "like-activo" : ""}"
+                        aria-pressed="${likesUsuario.has(String(post.id)) ? "true" : "false"}">
 
                         ❤️ ${post.likes}
 
@@ -217,15 +218,18 @@ window.darLike = function(id) {
     if (!claveLikes) return;
 
     const likesUsuario = obtenerLikesUsuario().map(String);
-    if (likesUsuario.includes(String(id))) return;
+    const idPublicacion = String(id);
+    const indiceLike = likesUsuario.indexOf(idPublicacion);
 
-    likesUsuario.push(String(id));
-    localStorage.setItem(
-        claveLikes,
-        JSON.stringify(likesUsuario)
-    );
+    if (indiceLike !== -1) {
+        likesUsuario.splice(indiceLike, 1);
+        publicacion.likes = Math.max(0, (publicacion.likes || 0) - 1);
+    } else {
+        likesUsuario.push(idPublicacion);
+        publicacion.likes = (publicacion.likes || 0) + 1;
+    }
 
-    publicacion.likes++;
+    localStorage.setItem(claveLikes, JSON.stringify(likesUsuario));
 
     localStorage.setItem(
         "publicaciones",

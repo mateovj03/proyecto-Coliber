@@ -37,6 +37,9 @@ const guardarUsuarioSesion = (user) => {
     if (typeof window.actualizarUsuarioNav === "function") {
         window.actualizarUsuarioNav();
     }
+    if (typeof window.aplicarEstadoComunidad === "function") {
+        window.aplicarEstadoComunidad();
+    }
 };
 
 onAuthStateChanged(auth, (user) => {
