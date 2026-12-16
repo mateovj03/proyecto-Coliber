@@ -1,4 +1,4 @@
-let productos = window.ColiberLibros.leer();
+let productos = [];
 
 const cuerpoTabla = document.querySelector(".productos-tabla tbody");
 const buscador = document.querySelector("#buscar-producto");
@@ -17,7 +17,7 @@ const precioColombiano = new Intl.NumberFormat("es-CO", {
     currency: "COP",
     maximumFractionDigits: 0
 });
-const productosPorPagina = 5;
+const productosPorPagina = 10;
 let paginaActual = 1;
 
 function agregarCelda(fila, texto, clase) {
@@ -122,14 +122,6 @@ function crearFilaProducto(producto) {
     cuerpoTabla.append(fila);
 }
 
-function generarSiguienteIdProducto() {
-    const mayorId = productos.reduce(function (mayor, producto) {
-        const id = Number(producto.id);
-        return Number.isSafeInteger(id) && id > mayor ? id : mayor;
-    }, 0);
-
-    return mayorId + 1;
-}
 
 function filtrarProductos() {
     const busqueda = buscador.value.trim().toLocaleLowerCase("es");
@@ -137,7 +129,7 @@ function filtrarProductos() {
     return productos.filter(function (producto) {
         const datosProducto = [producto.nombre, producto.autor, producto.categoria];
         const coincideTexto = datosProducto.some(function (dato) {
-            return dato.toLocaleLowerCase("es").includes(busqueda);
+            return String(dato || "").toLocaleLowerCase("es").includes(busqueda);
         });
         let coincideStock = true;
 
@@ -186,308 +178,173 @@ function mostrarProductos() {
     botonSiguiente.disabled = paginaActual >= totalPaginas;
 }
 
-// Reduce la imagen antes de guardarla. Las URLs temporales de archivo no sobreviven a una recarga.
-function prepararImagen(archivo) {
-    return new Promise(function (resolver, rechazar) {
-        if (!["image/png", "image/jpeg", "image/webp"].includes(archivo.type)) {
-            rechazar(new Error("Selecciona una imagen PNG, JPG o WebP."));
-            return;
-        }
 
-        const lector = new FileReader();
-        lector.onerror = function () { rechazar(new Error("No se pudo leer la imagen.")); };
-        lector.onload = function () {
-            const imagen = new Image();
-            imagen.onerror = function () { rechazar(new Error("No se pudo abrir la imagen.")); };
-            imagen.onload = function () {
-                try {
-                    const escala = Math.min(1, 600 / imagen.width, 800 / imagen.height);
-                    const lienzo = document.createElement("canvas");
-                    lienzo.width = Math.max(1, Math.round(imagen.width * escala));
-                    lienzo.height = Math.max(1, Math.round(imagen.height * escala));
-                    const dibujo = lienzo.getContext("2d");
-                    dibujo.fillStyle = "#ffffff";
-                    dibujo.fillRect(0, 0, lienzo.width, lienzo.height);
-                    dibujo.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-                    resolver(lienzo.toDataURL("image/jpeg", 0.78));
-                } catch {
-                    rechazar(new Error("No se pudo preparar la imagen. Prueba con otro archivo."));
-                }
-            };
-            imagen.src = lector.result;
-        };
-        lector.readAsDataURL(archivo);
-    });
-}
+let cargandoProductos = false;
+let guardandoProducto = false;
+const estadoProductos = document.getElementById('productos-estado');
+const reintentarProductos = document.getElementById('productos-reintentar');
+const nuevoProducto = document.getElementById('botonNuevoProducto');
 
-function leerDatosFichaFormulario() {
-    const anio = document.querySelector("#productoAnio").value.trim();
-    return {
-        condicion: document.querySelector("#productoCondicion").value,
-        editorial: document.querySelector("#productoEditorial").value.trim(),
-        referencia: document.querySelector("#productoReferencia").value.trim(),
-        edicion: document.querySelector("#productoEdicion").value.trim(),
-        anio: anio === "" ? null : Number(anio)
-    };
-}
-
-function valorFichaParaEdicion(producto, datosIniciales, campo) {
-    if (Object.prototype.hasOwnProperty.call(producto, campo)) {
-        return producto[campo] ?? "";
-    }
-    return (datosIniciales && datosIniciales[campo]) ?? "";
-}
-
-async function agregarProducto(event) {
-    event.preventDefault();
-
-    const formulario = event.currentTarget;
-    const mensajeError = document.querySelector("#producto-error");
-    mensajeError.hidden = true;
-    const archivoActivo = document.querySelector("#fotoProductoArchivoPane").classList.contains("active");
-    const archivo = document.querySelector("#productoFotoArchivo").files[0];
-    const url = document.querySelector("#productoFotoUrl").value.trim();
-
+async function cargarProductos() {
+    if (cargandoProductos || guardandoProducto) return;
+    cargandoProductos = true;
+    buscador.disabled = true;
+    filtro.disabled = true;
+    nuevoProducto.disabled = true;
+    estadoProductos.textContent = 'Cargando inventario...';
+    reintentarProductos.hidden = true;
+    cuerpoTabla.replaceChildren();
+    crearFilaVacia('Cargando libros...', false);
+    botonAnterior.disabled = true;
+    botonSiguiente.disabled = true;
+    resumen.textContent = 'Consultando inventario...';
     try {
-        let foto = "";
-        if (archivoActivo && archivo) {
-            foto = await prepararImagen(archivo);
-        } else if (!archivoActivo && url) {
-            const direccion = new URL(url);
-            if (!["http:", "https:"].includes(direccion.protocol)) {
-                throw new Error("La URL de la portada debe empezar por http:// o https://.");
-            }
-            foto = direccion.href;
-        }
-
-        productos = window.ColiberLibros.leer();
-        const producto = {
-            id: generarSiguienteIdProducto(),
-            foto: foto,
-            categoria: document.querySelector("#productoCategoria").value.trim(),
-            nombre: document.querySelector("#productoNombre").value.trim(),
-            autor: document.querySelector("#productoAutor").value.trim(),
-            descripcion: document.querySelector("#productoDescripcion").value.trim(),
-            ...leerDatosFichaFormulario(),
-            precio: Number(document.querySelector("#productoPrecio").value),
-            stock: Number(document.querySelector("#productoStock").value)
-        };
-
-        if (!producto.categoria || !producto.nombre || !producto.autor) {
-            throw new Error("Completa los datos del libro antes de guardarlo.");
-        }
-
-        const nuevosProductos = [...productos, producto];
-        window.ColiberLibros.guardar(nuevosProductos);
-        productos = nuevosProductos;
-        buscador.value = "";
-        filtro.value = "todos";
-        paginaActual = Math.ceil(productos.length / productosPorPagina);
+        productos = await window.ColiberLibros.listar();
+        estadoProductos.textContent = '';
         mostrarProductos();
-        formulario.reset();
-        if (window.bootstrap) {
-            window.bootstrap.Modal.getOrCreateInstance(document.querySelector("#modalNuevoProducto")).hide();
-        }
     } catch (error) {
-        if (error.name === "QuotaExceededError") {
-            mensajeError.textContent = "El navegador no tiene espacio para otra portada. Usa una URL o una imagen más pequeña.";
-        } else if (error instanceof TypeError) {
-            mensajeError.textContent = "La URL de la portada no es válida.";
-        } else {
-            mensajeError.textContent = error.message || "No se pudo guardar el libro.";
-        }
-        mensajeError.hidden = false;
+        productos = [];
+        cuerpoTabla.replaceChildren();
+        crearFilaVacia('No se pudo cargar el inventario.', false);
+        resumen.textContent = 'Inventario no disponible';
+        estadoProductos.textContent = error.message;
+        reintentarProductos.hidden = false;
+    } finally {
+        cargandoProductos = false;
+        buscador.disabled = false;
+        filtro.disabled = false;
+        nuevoProducto.disabled = false;
     }
 }
 
-async function editarProducto(event) {
-    event.preventDefault();
+async function cargarAutores(seleccionado) {
+    const autores = await window.ColiberApi.listarAutores();
+    if (!Array.isArray(autores)) throw new Error('No se pudieron cargar los autores.');
+    const selector = document.getElementById('productoAutor');
+    selector.replaceChildren(new Option('Selecciona un autor', ''));
+    autores.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+        .forEach(autor => selector.append(new Option(autor.nombre, String(autor.id))));
+    selector.value = seleccionado ? String(seleccionado) : '';
+}
 
-    const mensajeError = document.querySelector("#producto-error");
-    mensajeError.hidden = true;
-    const archivoActivo = document.querySelector("#fotoProductoArchivoPane").classList.contains("active");
-    const archivo = document.querySelector("#productoFotoArchivo").files[0];
-    const url = document.querySelector("#productoFotoUrl").value.trim();
-
+async function abrirFormularioProducto(producto) {
+    if (guardandoProducto) return;
+    estadoProductos.textContent = 'Cargando autores...';
+    nuevoProducto.disabled = true;
     try {
-        productos = window.ColiberLibros.leer();
-        const productoOriginal = productos.find(function (libro) {
-            return String(libro.id) === idProductoEnEdicion;
-        });
-
-        if (!productoOriginal) {
-            idProductoEnEdicion = null;
-            formularioProducto.reset();
-            mostrarProductos();
-            window.bootstrap.Modal.getOrCreateInstance(modalProducto).hide();
-            return;
-        }
-
-        let foto = productoOriginal.foto;
-        if (archivoActivo && archivo) {
-            foto = await prepararImagen(archivo);
-        } else if (!archivoActivo && url) {
-            const direccion = new URL(url);
-            if (!["http:", "https:"].includes(direccion.protocol)) {
-                throw new Error("La URL de la portada debe empezar por http:// o https://.");
-            }
-            foto = direccion.href;
-        }
-
-        const producto = {
-            ...productoOriginal,
-            id: productoOriginal.id,
-            foto: foto,
-            categoria: document.querySelector("#productoCategoria").value.trim(),
-            nombre: document.querySelector("#productoNombre").value.trim(),
-            autor: document.querySelector("#productoAutor").value.trim(),
-            descripcion: document.querySelector("#productoDescripcion").value.trim(),
-            ...leerDatosFichaFormulario(),
-            precio: Number(document.querySelector("#productoPrecio").value),
-            stock: Number(document.querySelector("#productoStock").value)
-        };
-
-        if (!producto.categoria || !producto.nombre || !producto.autor) {
-            throw new Error("Completa los datos del libro antes de guardar.");
-        }
-
-        const productosActualizados = productos.map(function (libro) {
-            return String(libro.id) === idProductoEnEdicion ? producto : libro;
-        });
-        window.ColiberLibros.guardar(productosActualizados);
-        productos = productosActualizados;
-        idProductoEnEdicion = null;
-        mostrarProductos();
         formularioProducto.reset();
-        window.bootstrap.Modal.getOrCreateInstance(modalProducto).hide();
-    } catch (error) {
-        if (error.name === "QuotaExceededError") {
-            mensajeError.textContent = "El navegador no tiene espacio para otra portada. Usa una URL o una imagen más pequeña.";
-        } else if (error instanceof TypeError) {
-            mensajeError.textContent = "La URL de la portada no es válida.";
-        } else {
-            mensajeError.textContent = error.message || "No se pudieron guardar los cambios.";
+        await cargarAutores(producto && producto.idAutor);
+        idProductoEnEdicion = producto ? producto.id : null;
+        document.getElementById('producto-error').hidden = true;
+        if (producto) {
+            for (const [id, valor] of Object.entries({
+                productoCategoria: producto.categoria, productoNombre: producto.nombre,
+                productoDescripcion: producto.descripcion, productoPrecio: producto.precio,
+                productoStock: producto.stock, productoCondicion: producto.condicion,
+                productoEditorial: producto.editorial, productoIsbn: producto.isbn,
+                productoEdicion: producto.edicion, productoAnio: producto.anio,
+                productoFotoUrl: producto.foto
+            })) document.getElementById(id).value = valor ?? '';
         }
-        mensajeError.hidden = false;
+        tituloModalProducto.textContent = producto ? 'Editar producto' : 'Agregar nuevo producto';
+        botonGuardarProducto.textContent = producto ? 'Guardar cambios' : 'Guardar producto';
+        estadoProductos.textContent = '';
+        window.bootstrap.Modal.getOrCreateInstance(modalProducto).show();
+    } catch (error) {
+        estadoProductos.textContent = error.message || 'No se pudo abrir el formulario.';
+    } finally {
+        nuevoProducto.disabled = false;
     }
-}
-
-function configurarEnvioProducto(manejador) {
-    formularioProducto.removeEventListener("submit", agregarProducto);
-    formularioProducto.removeEventListener("submit", editarProducto);
-    formularioProducto.addEventListener("submit", manejador);
-}
-
-function prepararModalProducto() {
-    formularioProducto.reset();
-    document.querySelector("#producto-error").hidden = true;
-    window.bootstrap.Tab.getOrCreateInstance(
-        document.querySelector("#fotoProductoArchivoTab")
-    ).show();
-}
-
-function abrirNuevoProducto() {
-    idProductoEnEdicion = null;
-    configurarEnvioProducto(agregarProducto);
-    prepararModalProducto();
-    tituloModalProducto.textContent = "Agregar Nuevo Producto";
-    botonGuardarProducto.textContent = "Guardar producto";
-    window.bootstrap.Modal.getOrCreateInstance(modalProducto).show();
 }
 
 function abrirEdicionProducto(id) {
-    const producto = productos.find(function (libro) {
-        return String(libro.id) === String(id);
-    });
-    if (!producto) {
-        productos = window.ColiberLibros.leer();
-        mostrarProductos();
-        return;
-    }
-
-    prepararModalProducto();
-    idProductoEnEdicion = String(producto.id);
-    configurarEnvioProducto(editarProducto);
-    document.querySelector("#productoCategoria").value = producto.categoria;
-    document.querySelector("#productoNombre").value = producto.nombre;
-    document.querySelector("#productoAutor").value = producto.autor;
-    const datosIniciales = typeof window.ColiberLibros.datosIniciales === "function"
-        ? window.ColiberLibros.datosIniciales(producto.id, producto.nombre)
-        : null;
-    document.querySelector("#productoDescripcion").value = valorFichaParaEdicion(producto, datosIniciales, "descripcion");
-    document.querySelector("#productoPrecio").value = producto.precio;
-    document.querySelector("#productoStock").value = producto.stock;
-    const condicion = String(valorFichaParaEdicion(producto, datosIniciales, "condicion")).toLowerCase();
-    document.querySelector("#productoCondicion").value = condicion === "usado" ? "Usado" : "Nuevo";
-    document.querySelector("#productoEditorial").value = valorFichaParaEdicion(producto, datosIniciales, "editorial");
-    document.querySelector("#productoReferencia").value = valorFichaParaEdicion(producto, datosIniciales, "referencia");
-    document.querySelector("#productoEdicion").value = valorFichaParaEdicion(producto, datosIniciales, "edicion");
-    document.querySelector("#productoAnio").value = valorFichaParaEdicion(producto, datosIniciales, "anio");
-    tituloModalProducto.textContent = "Editar producto";
-    botonGuardarProducto.textContent = "Guardar cambios";
-    window.bootstrap.Modal.getOrCreateInstance(modalProducto).show();
+    const producto = productos.find(libro => String(libro.id) === String(id));
+    if (producto) abrirFormularioProducto(producto);
 }
 
-function eliminarProducto(id) {
-    productos = window.ColiberLibros.leer();
-    const idProducto = String(id);
-    const producto = productos.find(function (libro) {
-        return String(libro.id) === idProducto;
-    });
-    if (!producto) {
-        mostrarProductos();
-        return;
+function datosFormularioProducto() {
+    const valor = id => document.getElementById(id).value.trim();
+    const imagen = valor('productoFotoUrl');
+    if (imagen) {
+        let url;
+        try { url = new URL(imagen); } catch { throw new Error('La URL de la portada no es válida.'); }
+        if (!['http:', 'https:'].includes(url.protocol) || imagen.length > 255) {
+            throw new Error('Usa una URL http:// o https:// de máximo 255 caracteres para la portada.');
+        }
     }
+    return {
+        idAutor: Number(valor('productoAutor')),
+        nombre: valor('productoNombre'), categoria: valor('productoCategoria'),
+        descripcion: valor('productoDescripcion') || null,
+        isbn: valor('productoIsbn') || null, editorial: valor('productoEditorial') || null,
+        edicion: valor('productoEdicion') || null,
+        anio: valor('productoAnio') ? Number(valor('productoAnio')) : null,
+        precio: Number(valor('productoPrecio')), stock: Number(valor('productoStock')),
+        imagen: imagen || null, estado: valor('productoCondicion')
+    };
+}
 
-    if (!window.confirm('¿Eliminar "' + producto.nombre + '" del catálogo? Esta acción no se puede deshacer.')) {
-        return;
-    }
-
-    const productosActualizados = productos.filter(function (libro) {
-        return String(libro.id) !== idProducto;
-    });
-
+async function guardarProducto(evento) {
+    evento.preventDefault();
+    if (guardandoProducto || !formularioProducto.reportValidity()) return;
+    const mensaje = document.getElementById('producto-error');
+    mensaje.hidden = true;
+    guardandoProducto = true;
+    botonGuardarProducto.disabled = true;
+    botonGuardarProducto.textContent = 'Guardando...';
+    const id = idProductoEnEdicion;
+    let guardado = false;
     try {
-        window.ColiberLibros.guardar(productosActualizados);
-        productos = productosActualizados;
-        mostrarProductos();
+        const datos = datosFormularioProducto();
+        if (id === null) await window.ColiberLibros.crear(datos);
+        else await window.ColiberLibros.actualizar(id, datos);
+        guardado = true;
+        window.bootstrap.Modal.getOrCreateInstance(modalProducto).hide();
+        formularioProducto.reset();
+        idProductoEnEdicion = null;
+        paginaActual = 1;
+        buscador.value = '';
+        filtro.value = 'todos';
     } catch (error) {
-        document.querySelector("#producto-error").textContent =
-            error.message || "No se pudo eliminar el libro.";
-        document.querySelector("#producto-error").hidden = false;
+        mensaje.textContent = error.message || 'No se pudo guardar el libro.';
+        mensaje.hidden = false;
+    } finally {
+        guardandoProducto = false;
+        botonGuardarProducto.disabled = false;
+        botonGuardarProducto.textContent = id === null ? 'Guardar producto' : 'Guardar cambios';
     }
+    if (guardado) await cargarProductos();
 }
 
-buscador.addEventListener("input", function () {
-    paginaActual = 1;
-    mostrarProductos();
-});
-
-filtro.addEventListener("change", function () {
-    paginaActual = 1;
-    mostrarProductos();
-});
-
-botonAnterior.addEventListener("click", function () {
-    if (paginaActual > 1) {
-        paginaActual--;
-        mostrarProductos();
+async function eliminarProducto(id) {
+    if (guardandoProducto || cargandoProductos) return;
+    const producto = productos.find(libro => String(libro.id) === String(id));
+    if (!producto || !window.confirm('¿Eliminar "' + producto.nombre + '" del catálogo? Esta acción no se puede deshacer.')) return;
+    guardandoProducto = true;
+    nuevoProducto.disabled = true;
+    cuerpoTabla.querySelectorAll('button').forEach(boton => { boton.disabled = true; });
+    let eliminado = false;
+    try {
+        await window.ColiberLibros.eliminar(id);
+        eliminado = true;
+    } catch (error) {
+        estadoProductos.textContent = error.message || 'No se pudo eliminar el libro.';
+    } finally {
+        guardandoProducto = false;
+        nuevoProducto.disabled = false;
+        cuerpoTabla.querySelectorAll('button').forEach(boton => { boton.disabled = false; });
     }
-});
+    if (eliminado) await cargarProductos();
+}
 
-botonSiguiente.addEventListener("click", function () {
-    const totalPaginas = Math.ceil(filtrarProductos().length / productosPorPagina);
-    if (paginaActual < totalPaginas) {
-        paginaActual++;
-        mostrarProductos();
-    }
+buscador.addEventListener('input', () => { paginaActual = 1; mostrarProductos(); });
+filtro.addEventListener('change', () => { paginaActual = 1; mostrarProductos(); });
+botonAnterior.addEventListener('click', () => { if (paginaActual > 1) { paginaActual -= 1; mostrarProductos(); } });
+botonSiguiente.addEventListener('click', () => {
+    if (paginaActual < Math.ceil(filtrarProductos().length / productosPorPagina)) { paginaActual += 1; mostrarProductos(); }
 });
-
-document.querySelector("#botonNuevoProducto").addEventListener("click", abrirNuevoProducto);
-window.addEventListener("storage", function (event) {
-    if (event.key === window.ColiberLibros.clave) {
-        productos = window.ColiberLibros.leer();
-        mostrarProductos();
-    }
-});
-mostrarProductos();
+nuevoProducto.addEventListener('click', () => abrirFormularioProducto(null));
+reintentarProductos.addEventListener('click', cargarProductos);
+formularioProducto.addEventListener('submit', guardarProducto);
+window.addEventListener('focus', () => { if (!modalProducto.classList.contains('show')) cargarProductos(); });
+cargarProductos();

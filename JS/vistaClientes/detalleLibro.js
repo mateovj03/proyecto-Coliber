@@ -1,176 +1,162 @@
-const idLibro = new URLSearchParams(window.location.search).get("id");
-const detalleContenido = document.getElementById("detalle-contenido");
-const detalleNoEncontrado = document.getElementById("detalle-no-encontrado");
-const botonComprarDetalle = document.getElementById("detalle-comprar");
-const botonComprarAhora = document.getElementById("detalle-comprar-ahora");
-const cantidadDetalle = document.getElementById("detalle-cantidad");
-const botonCantidadMenos = document.getElementById("detalle-cantidad-menos");
-const botonCantidadMas = document.getElementById("detalle-cantidad-mas");
-const botonFavorito = document.getElementById("detalle-favorito");
-const precioDetalle = new Intl.NumberFormat("es-CO", {
-    style: "currency",
-    currency: "COP",
-    maximumFractionDigits: 0
+const idLibro = new URLSearchParams(window.location.search).get('id');
+const detalleContenido = document.getElementById('detalle-contenido');
+const detalleNoEncontrado = document.getElementById('detalle-no-encontrado');
+const detalleEstado = document.getElementById('detalle-estado');
+const botonReintentarDetalle = document.getElementById('detalle-reintentar');
+const botonComprarDetalle = document.getElementById('detalle-comprar');
+const botonComprarAhora = document.getElementById('detalle-comprar-ahora');
+const cantidadDetalle = document.getElementById('detalle-cantidad');
+const botonCantidadMenos = document.getElementById('detalle-cantidad-menos');
+const botonCantidadMas = document.getElementById('detalle-cantidad-mas');
+const botonFavorito = document.getElementById('detalle-favorito');
+let libroActual = null;
+let cargandoDetalle = false;
+const precioDetalle = new Intl.NumberFormat('es-CO', {
+    style: 'currency', currency: 'COP', maximumFractionDigits: 0
 });
 
+function unidadesDisponibles() {
+    return libroActual ? Math.max(0, libroActual.stock - window.ColiberCarritoDatos.cantidad(libroActual.id)) : 0;
+}
+
 function mostrarDetalle() {
-    const libro = window.ColiberLibros.leer().find(item => item && String(item.id) === idLibro);
-    detalleContenido.hidden = !libro;
-    detalleNoEncontrado.hidden = Boolean(libro);
-    if (!libro) return;
-
-    document.title = libro.nombre + " | Coliber";
-    document.getElementById("detalle-ruta-nombre").textContent = libro.nombre;
-    document.getElementById("detalle-titulo").textContent = libro.nombre;
-    document.getElementById("detalle-precio").textContent = precioDetalle.format(Number(libro.precio));
-    const datosIniciales = typeof window.ColiberLibros.datosIniciales === "function"
-        ? window.ColiberLibros.datosIniciales(libro.id, libro.nombre)
-        : null;
-    const condicionGuardada = String(libro.condicion || (datosIniciales && datosIniciales.condicion) || "Nuevo").trim().toLowerCase();
-    const condicion = document.getElementById("detalle-condicion");
-    condicion.textContent = condicionGuardada === "usado" ? "Usado" : "Nuevo";
-    condicion.classList.toggle("usado", condicionGuardada === "usado");
-    function mostrarDato(campo, valor, inicial) {
-        const dato = valor === undefined ? inicial : valor;
-        document.getElementById(campo).textContent = dato === null || String(dato ?? "").trim() === ""
-            ? "No registrado"
-            : String(dato);
+    if (!libroActual) return;
+    const libro = libroActual;
+    detalleContenido.hidden = false;
+    detalleNoEncontrado.hidden = true;
+    detalleEstado.hidden = true;
+    document.title = libro.nombre + ' | Coliber';
+    document.getElementById('detalle-ruta-nombre').textContent = libro.nombre;
+    document.getElementById('detalle-titulo').textContent = libro.nombre;
+    document.getElementById('detalle-precio').textContent = precioDetalle.format(libro.precio);
+    const condicion = document.getElementById('detalle-condicion');
+    condicion.textContent = libro.condicion || 'No registrado';
+    condicion.classList.toggle('usado', libro.condicion.toLowerCase() === 'usado');
+    for (const [campo, valor] of Object.entries({
+        'detalle-ficha-autor': libro.autor, 'detalle-ficha-genero': libro.categoria,
+        'detalle-ficha-editorial': libro.editorial, 'detalle-ficha-referencia': libro.isbn,
+        'detalle-ficha-edicion': libro.edicion, 'detalle-ficha-anio': libro.anio
+    })) {
+        document.getElementById(campo).textContent = valor === null || valor === undefined || String(valor).trim() === ''
+            ? 'No registrado' : String(valor);
     }
-    document.getElementById("detalle-ficha-autor").textContent = libro.autor || "No registrado";
-    document.getElementById("detalle-ficha-genero").textContent = libro.categoria || "No registrado";
-    mostrarDato("detalle-ficha-editorial", libro.editorial, datosIniciales && datosIniciales.editorial);
-    mostrarDato("detalle-ficha-referencia", libro.referencia, datosIniciales && datosIniciales.referencia);
-    mostrarDato("detalle-ficha-edicion", libro.edicion, datosIniciales && datosIniciales.edicion);
-    mostrarDato("detalle-ficha-anio", libro.anio, datosIniciales && datosIniciales.anio);
-    const descripcionGuardada = typeof libro.descripcion === "string" ? libro.descripcion.trim() : undefined;
-    const descripcionDemo = datosIniciales && datosIniciales.descripcion;
-    const descripcion = descripcionGuardada === undefined ? descripcionDemo : descripcionGuardada;
-    document.getElementById("detalle-descripcion").textContent = descripcion
-        || "Aún no hay una descripción registrada para este libro.";
-
-    const stock = Number(libro.stock);
-    const disponibilidad = document.getElementById("detalle-stock");
-    disponibilidad.textContent = stock > 0 ? stock + " disponibles" : "Agotado";
-    disponibilidad.classList.toggle("agotado", stock <= 0);
-    botonComprarDetalle.disabled = stock <= 0;
-    botonComprarAhora.disabled = stock <= 0;
-    cantidadDetalle.disabled = stock <= 0;
-    cantidadDetalle.max = String(Math.max(0, stock));
-    if (stock > 0 && Number(cantidadDetalle.value) > stock) cantidadDetalle.value = String(stock);
-    if (stock <= 0) cantidadDetalle.value = "1";
-    actualizarBotonesCantidad(stock);
-    botonComprarDetalle.innerHTML = stock > 0
-        ? '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito'
-        : "Agotado";
-
-    const portada = document.getElementById("detalle-portada");
+    document.getElementById('detalle-descripcion').textContent = libro.descripcion
+        || 'Aún no hay una descripción registrada para este libro.';
+    const disponibilidad = document.getElementById('detalle-stock');
+    disponibilidad.textContent = libro.stock > 0 ? libro.stock + ' disponibles' : 'Agotado';
+    disponibilidad.classList.toggle('agotado', libro.stock <= 0);
+    const disponibles = unidadesDisponibles();
+    botonComprarDetalle.disabled = disponibles <= 0;
+    botonComprarAhora.disabled = disponibles <= 0;
+    cantidadDetalle.disabled = disponibles <= 0;
+    cantidadDetalle.max = String(disponibles);
+    cantidadDetalle.value = String(Math.min(Math.max(1, Number(cantidadDetalle.value) || 1), Math.max(1, disponibles)));
+    actualizarBotonesCantidad();
+    botonComprarDetalle.innerHTML = libro.stock <= 0 ? 'Agotado' : disponibles <= 0 ? 'En el carrito'
+        : '<i class="bi bi-cart3" aria-hidden="true"></i> Añadir al carrito';
+    const portada = document.getElementById('detalle-portada');
     function mostrarIniciales() {
-        const iniciales = document.createElement("span");
-        iniciales.className = "detalle-sin-imagen";
+        const iniciales = document.createElement('span');
+        iniciales.className = 'detalle-sin-imagen';
         iniciales.textContent = libro.nombre.slice(0, 2).toUpperCase();
         portada.replaceChildren(iniciales);
     }
-
     if (libro.foto) {
-        const imagen = document.createElement("img");
+        const imagen = document.createElement('img');
         imagen.src = libro.foto;
-        imagen.alt = "Portada de " + libro.nombre;
+        imagen.alt = 'Portada de ' + libro.nombre;
         imagen.onerror = mostrarIniciales;
         portada.replaceChildren(imagen);
-    } else {
-        mostrarIniciales();
+    } else mostrarIniciales();
+}
+
+async function cargarDetalle() {
+    if (cargandoDetalle) return;
+    detalleContenido.hidden = true;
+    detalleNoEncontrado.hidden = true;
+    if (!idLibro || !/^\d+$/.test(idLibro) || Number(idLibro) <= 0) {
+        detalleEstado.hidden = true;
+        detalleNoEncontrado.hidden = false;
+        return;
     }
-}
-
-function actualizarBotonesCantidad(stock) {
-    const cantidad = Number(cantidadDetalle.value);
-    botonCantidadMenos.disabled = stock <= 0 || !Number.isSafeInteger(cantidad) || cantidad <= 1;
-    botonCantidadMas.disabled = stock <= 0 || !Number.isSafeInteger(cantidad) || cantidad >= stock;
-}
-
-function cambiarCantidadDetalle(paso) {
-    const libro = window.ColiberLibros.leer().find(item => item && String(item.id) === idLibro);
-    const stock = libro ? Number(libro.stock) : 0;
-    if (stock <= 0) return;
-    const actual = Number(cantidadDetalle.value);
-    const cantidad = Number.isSafeInteger(actual) && actual > 0 ? actual : 1;
-    cantidadDetalle.value = String(Math.min(stock, Math.max(1, cantidad + paso)));
-    actualizarBotonesCantidad(stock);
-}
-
-botonCantidadMenos.addEventListener("click", () => cambiarCantidadDetalle(-1));
-botonCantidadMas.addEventListener("click", () => cambiarCantidadDetalle(1));
-cantidadDetalle.addEventListener("input", () => actualizarBotonesCantidad(Number(cantidadDetalle.max)));
-cantidadDetalle.addEventListener("change", () => {
-    const stock = Number(cantidadDetalle.max);
-    if (stock <= 0) return;
-    const cantidad = Number(cantidadDetalle.value);
-    cantidadDetalle.value = String(Number.isSafeInteger(cantidad) ? Math.min(stock, Math.max(1, cantidad)) : 1);
-    actualizarBotonesCantidad(stock);
-});
-
-function obtenerCantidad() {
-    const cantidad = Number(cantidadDetalle.value);
-    const libro = window.ColiberLibros.leer().find(item => item && String(item.id) === idLibro);
-    if (!Number.isSafeInteger(cantidad) || cantidad < 1 || !libro || cantidad > Number(libro.stock)) {
-        alert("Selecciona una cantidad válida según las unidades disponibles.");
-        cantidadDetalle.focus();
-        mostrarDetalle();
-        return null;
-    }
-    return cantidad;
-}
-
-async function agregarDetalleAlCarrito(cantidad, abrirCarrito) {
-    const libros = window.ColiberLibros.leer();
-    const libro = libros.find(item => item && String(item.id) === idLibro);
-    if (!libro || Number(libro.stock) < cantidad) {
-        mostrarDetalle();
-        return false;
-    }
-
+    cargandoDetalle = true;
+    detalleEstado.hidden = false;
+    detalleEstado.querySelector('h2').textContent = 'Cargando libro';
+    detalleEstado.querySelector('p').textContent = 'Estamos consultando la información del libro.';
+    botonReintentarDetalle.hidden = true;
     try {
-        await window.ColiberCarrito.agregar(libro, cantidad);
+        libroActual = await window.ColiberLibros.buscar(idLibro);
+        mostrarDetalle();
     } catch (error) {
-        alert(error.message || "No se pudo actualizar el carrito. Inténtalo de nuevo.");
-        return false;
+        libroActual = null;
+        if (error.estado === 404) {
+            detalleEstado.hidden = true;
+            detalleNoEncontrado.hidden = false;
+        } else {
+            detalleEstado.querySelector('h2').textContent = 'No pudimos cargar este libro';
+            detalleEstado.querySelector('p').textContent = error.message;
+            botonReintentarDetalle.hidden = false;
+        }
+    } finally {
+        cargandoDetalle = false;
     }
-
-    mostrarDetalle();
-    if (abrirCarrito) {
-        const panel = document.getElementById("offcanvasWithBothOptions");
-        if (window.bootstrap && panel) window.bootstrap.Offcanvas.getOrCreateInstance(panel).show();
-    }
-    return true;
 }
 
-botonComprarDetalle.addEventListener("click", () => {
-    const cantidad = obtenerCantidad();
-    if (cantidad !== null) agregarDetalleAlCarrito(cantidad, true);
-});
+function actualizarBotonesCantidad() {
+    const cantidad = Number(cantidadDetalle.value);
+    const disponibles = unidadesDisponibles();
+    botonCantidadMenos.disabled = disponibles <= 0 || !Number.isSafeInteger(cantidad) || cantidad <= 1;
+    botonCantidadMas.disabled = disponibles <= 0 || !Number.isSafeInteger(cantidad) || cantidad >= disponibles;
+}
+function cambiarCantidadDetalle(paso) {
+    const disponibles = unidadesDisponibles();
+    if (disponibles <= 0) return;
+    const actual = Number(cantidadDetalle.value);
+    cantidadDetalle.value = String(Math.min(disponibles, Math.max(1, (Number.isSafeInteger(actual) ? actual : 1) + paso)));
+    actualizarBotonesCantidad();
+}
+botonCantidadMenos.addEventListener('click', () => cambiarCantidadDetalle(-1));
+botonCantidadMas.addEventListener('click', () => cambiarCantidadDetalle(1));
+cantidadDetalle.addEventListener('input', actualizarBotonesCantidad);
+cantidadDetalle.addEventListener('change', () => cambiarCantidadDetalle(0));
 
-botonComprarAhora.addEventListener("click", async () => {
-    const cantidad = obtenerCantidad();
-    if (cantidad !== null && await agregarDetalleAlCarrito(cantidad, false)) {
-        window.location.href = "resumenCompra.html";
+async function agregarDetalleAlCarrito(comprarAhora) {
+    const cantidad = Number(cantidadDetalle.value);
+    if (!libroActual || !Number.isSafeInteger(cantidad) || cantidad < 1 || cantidad > unidadesDisponibles()) {
+        alert('Selecciona una cantidad válida según las unidades disponibles.');
+        cantidadDetalle.focus();
+        return;
     }
+    botonComprarDetalle.disabled = true;
+    botonComprarAhora.disabled = true;
+    try {
+        libroActual = await window.ColiberCarritoDatos.agregar(libroActual.id, cantidad);
+        if (comprarAhora) {
+            window.location.href = 'resumenCompra.html';
+            return;
+        }
+        const panel = document.getElementById('offcanvasWithBothOptions');
+        if (window.bootstrap && panel) window.bootstrap.Offcanvas.getOrCreateInstance(panel).show();
+    } catch (error) {
+        alert(error.message || 'No se pudo actualizar el carrito.');
+    } finally {
+        mostrarDetalle();
+    }
+}
+botonComprarDetalle.addEventListener('click', () => agregarDetalleAlCarrito(false));
+botonComprarAhora.addEventListener('click', () => agregarDetalleAlCarrito(true));
+botonReintentarDetalle.addEventListener('click', cargarDetalle);
+botonFavorito.addEventListener('click', () => {
+    const marcado = botonFavorito.getAttribute('aria-pressed') === 'true';
+    botonFavorito.setAttribute('aria-pressed', String(!marcado));
+    botonFavorito.setAttribute('aria-label', marcado ? 'Marcar como favorito' : 'Quitar de favoritos');
+    botonFavorito.querySelector('i').className = marcado ? 'bi bi-heart' : 'bi bi-heart-fill';
 });
-
-botonFavorito.addEventListener("click", () => {
-    const marcado = botonFavorito.getAttribute("aria-pressed") === "true";
-    botonFavorito.setAttribute("aria-pressed", String(!marcado));
-    botonFavorito.setAttribute("aria-label", marcado ? "Marcar como favorito" : "Quitar de favoritos");
-    botonFavorito.querySelector("i").className = marcado ? "bi bi-heart" : "bi bi-heart-fill";
+document.getElementById('catalogo-buscar-form').addEventListener('submit', evento => {
+    evento.preventDefault();
+    const busqueda = document.getElementById('catalogo-buscar').value.trim();
+    window.location.href = 'catalogo.html?buscar=' + encodeURIComponent(busqueda);
 });
-
-document.getElementById("catalogo-buscar-form").addEventListener("submit", event => {
-    event.preventDefault();
-    const busqueda = document.getElementById("catalogo-buscar").value.trim();
-    window.location.href = "catalogo.html?buscar=" + encodeURIComponent(busqueda);
-});
-
-window.addEventListener("storage", event => {
-    if (event.key === window.ColiberLibros.clave) mostrarDetalle();
-});
-
-mostrarDetalle();
+window.addEventListener('coliber:carrito-actualizado', () => { if (!cargandoDetalle) mostrarDetalle(); });
+window.addEventListener('focus', cargarDetalle);
+cargarDetalle();

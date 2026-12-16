@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const CLAVE_CARRITO = "coliber-carrito-v1";
+    const CLAVE_CARRITO = window.ColiberCarritoDatos.clave;
     const COSTO_ENVIO = 12000;
     const API_COLOMBIA = "https://api-colombia.com/api/v1";
 
@@ -9,7 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const departamentoSelect = document.getElementById("env-departamento");
     const municipioSelect = document.getElementById("env-municipio");
     let pedidoFinalizado = false;
-    const carritoPedido = leerCarrito();
 
     const precioColombiano = new Intl.NumberFormat("es-CO", {
         style: "currency",
@@ -17,15 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
         maximumFractionDigits: 0
     });
 
-    function leerCarrito() {
-        try {
-            const guardado = localStorage.getItem(CLAVE_CARRITO);
-            const carrito = guardado ? JSON.parse(guardado) : [];
-            return Array.isArray(carrito) ? carrito : [];
-        } catch {
-            return [];
-        }
-    }
+    function leerCarrito() { return window.ColiberCarritoDatos.leer(); }
 
     function mostrarResumenPedido() {
         const carrito = leerCarrito();
@@ -215,107 +206,113 @@ document.addEventListener("DOMContentLoaded", () => {
             codigo ? "El cupón será validado al confirmar el pedido." : "Ingresa un código.";
     });
 
-    formPago.addEventListener("submit", async (evento) => {
+    let intentoPedido = null;
+    let enviandoPedido = false;
+    const botonPagar = document.getElementById('btn-pagar');
+    const resultadoPedido = document.getElementById('pago-resultado');
+    botonPagar.disabled = true;
+
+    window.ColiberCarritoDatos.sincronizar().then(() => {
+        mostrarResumenPedido();
+        botonPagar.disabled = false;
+    }).catch(error => {
+        resultadoPedido.hidden = false;
+        resultadoPedido.textContent = error.message;
+        botonPagar.disabled = false;
+    });
+    window.addEventListener('coliber:carrito-actualizado', mostrarResumenPedido);
+
+    formPago.addEventListener('submit', async evento => {
         evento.preventDefault();
-        if (pedidoFinalizado) return;
-
-        if (carritoPedido.length === 0) {
-            document.getElementById("pago-resultado").hidden = false;
-            document.getElementById("pago-resultado").textContent = "Tu carrito está vacío.";
+        if (pedidoFinalizado || enviandoPedido || !formPago.reportValidity()) return;
+        const sesion = window.ColiberApi.sesionActiva();
+        resultadoPedido.hidden = false;
+        if (!sesion) {
+            resultadoPedido.textContent = 'Inicia sesión con tu correo para registrar el pedido.';
             return;
         }
-        if (!formPago.reportValidity()) return;
-
-        const metodoActivo = document.querySelector(".metodo-pago.activo");
-        const resultado = document.getElementById("pago-resultado");
-        const botonPagar = document.getElementById("btn-pagar");
-        const idUsuario = localStorage.getItem("usuarioId");
-
-        if (!idUsuario) {
-            resultado.hidden = false;
-            resultado.textContent = "Inicia sesión con tu correo para registrar el pedido.";
-            return;
-        }
-
+        enviandoPedido = true;
         botonPagar.disabled = true;
-        resultado.hidden = false;
-        resultado.textContent = "Guardando tu pedido...";
-
+        resultadoPedido.textContent = 'Guardando tu pedido...';
         try {
-            const departamento = departamentoSelect.options[departamentoSelect.selectedIndex];
-            const municipio = municipioSelect.options[municipioSelect.selectedIndex];
-            const direccionCreada = await window.ColiberApi.crearDireccion(idUsuario, {
-                departamento: departamento.textContent,
-                ciudad: municipio.textContent,
-                barrio: document.getElementById("env-barrio").value.trim(),
-                direccion: document.getElementById("env-direccion-completa").value.trim(),
-                detallesDireccion: [
-                    document.getElementById("env-complemento").value.trim(),
-                    `Destinatario: ${document.getElementById("env-destinatario").value.trim()}`
-                ].filter(Boolean).join(". "),
-                codigoPostal: ""
-            });
-
-            const subtotal = carritoPedido.reduce((total, item) =>
-                total + (Number(item.precio) || 0) * (Number(item.cantidad) || 0), 0);
-            const descuento = 0;
-            const costoEnvio = COSTO_ENVIO;
-            const total = subtotal - descuento + costoEnvio;
-            const metodoPago = metodoActivo.textContent.trim().replace(/\s+/g, " ");
-
-            const pedidoCreado = await window.ColiberApi.crearPedido({
-                fechaPedido: null,
-                estado: "Pendiente",
-                referencia: `COL-${Date.now()}`,
-                subtotal,
-                descuento,
-                costoEnvio,
-                total,
-                metodoPago,
-                idUsuario,
-                idDireccion: direccionCreada.idDireccion,
-                detalles: []
-            });
-
-            const idPedido = pedidoCreado.IDPedido || pedidoCreado.idPedido || pedidoCreado.id;
-            if (!idPedido) {
-                throw new Error("El pedido fue creado, pero no se recibió su identificador.");
+            if (intentoPedido && intentoPedido.idUsuario !== sesion.idUsuario) {
+                throw new Error('La sesión cambió. Recarga la página antes de continuar.');
             }
-
-            for (const item of carritoPedido) {
-                const precio = Number(item.precio) || 0;
-                const cantidad = Number(item.cantidad) || 0;
-                await window.ColiberApi.crearDetallePedido(idPedido, {
-                    cantidad,
-                    precioUnitario: precio,
-                    subtotal: precio * cantidad,
-                    idLibro: Number(item.id)
+            if (!intentoPedido) {
+                await window.ColiberCarritoDatos.sincronizar();
+                const carrito = leerCarrito();
+                if (!carrito.length) throw new Error('Tu carrito está vacío.');
+                // Actualiza precio y disponibilidad con la API antes de crear el pedido.
+                const libros = await window.ColiberLibros.listar();
+                const porId = new Map(libros.map(libro => [String(libro.id), libro]));
+                let precioCambio = false;
+                for (const item of carrito) {
+                    const libro = porId.get(String(item.id));
+                    if (!libro || libro.stock < item.cantidad) throw new Error('Revisa la disponibilidad de ' + item.nombre + ' antes de continuar.');
+                    if (libro.precio !== item.precio) precioCambio = true;
+                }
+                if (precioCambio) {
+                    mostrarResumenPedido();
+                    throw new Error('Cambió el precio de un libro. Revisa el resumen y vuelve a confirmar el pedido.');
+                }
+                const departamento = departamentoSelect.options[departamentoSelect.selectedIndex];
+                const municipio = municipioSelect.options[municipioSelect.selectedIndex];
+                const detallesDireccion = [document.getElementById('env-complemento').value.trim(),
+                    'Destinatario: ' + document.getElementById('env-destinatario').value.trim()].filter(Boolean).join('. ');
+                if (detallesDireccion.length > 150) throw new Error('Reduce la información adicional y el destinatario: juntos admiten 150 caracteres.');
+                const metodo = document.querySelector('.metodo-pago.activo').textContent.trim().replace(/\s+/g, ' ');
+                intentoPedido = {
+                    idUsuario: sesion.idUsuario, carrito, metodo, referencia: 'COL-' + Date.now(),
+                    direccion: { departamento: departamento.textContent, ciudad: municipio.textContent,
+                        barrio: document.getElementById('env-barrio').value.trim(),
+                        direccion: document.getElementById('env-direccion-completa').value.trim(),
+                        detallesDireccion, codigoPostal: '' },
+                    idDireccion: null, idPedido: null, detallesEnviados: 0
+                };
+            }
+            const intento = intentoPedido;
+            if (!intento.idDireccion) {
+                const direccion = await window.ColiberApi.crearDireccion(sesion.idUsuario, intento.direccion);
+                if (!direccion || !direccion.idDireccion) throw new Error('El servidor no devolvió el identificador de la dirección.');
+                intento.idDireccion = direccion.idDireccion;
+            }
+            if (!intento.idPedido) {
+                const subtotal = intento.carrito.reduce((total, item) => total + item.precio * item.cantidad, 0);
+                const pedido = await window.ColiberApi.crearPedido({
+                    fechaPedido: null, estado: 'Pendiente', referencia: intento.referencia,
+                    subtotal, descuento: 0, costoEnvio: COSTO_ENVIO, total: subtotal + COSTO_ENVIO,
+                    metodoPago: intento.metodo, idUsuario: intento.idUsuario,
+                    idDireccion: intento.idDireccion, detalles: []
                 });
+                const id = pedido && (pedido.IDPedido || pedido.idPedido || pedido.id);
+                if (!id) throw new Error('El pedido fue creado, pero no se recibió su identificador.');
+                intento.idPedido = id;
             }
-
-            try {
-                await window.ColiberApi.vaciarCarrito(idUsuario);
-            } catch (error) {
-                console.warn("No se pudo vaciar el carrito remoto:", error);
+            // Un reintento con ID conocido continúa los detalles pendientes, sin crear otro pedido.
+            while (intento.detallesEnviados < intento.carrito.length) {
+                const item = intento.carrito[intento.detallesEnviados];
+                await window.ColiberApi.crearDetallePedido(intento.idPedido, {
+                    cantidad: item.cantidad, precioUnitario: item.precio,
+                    subtotal: item.precio * item.cantidad, idLibro: Number(item.id)
+                });
+                intento.detallesEnviados += 1;
             }
-            localStorage.removeItem(CLAVE_CARRITO);
             pedidoFinalizado = true;
-            botonPagar.style.display = "none";
-            resultado.textContent =
-                `¡Gracias por tu compra! Pedido ${idPedido} registrado con ${metodoPago}.`;
-            formPago.reset();
-            formPago.querySelectorAll("input, select").forEach((campo) => {
-                campo.disabled = true;
-            });
-            metodosPago.forEach((boton) => {
-                boton.disabled = true;
-            });
-            window.setTimeout(() => {
-                window.location.href = "inicio.html";
-            }, 3000);
+            let carritoLimpio = true;
+            try { await window.ColiberCarritoDatos.vaciar(); }
+            catch (error) { carritoLimpio = false; console.error('No se pudo vaciar el carrito:', error); }
+            botonPagar.hidden = true;
+            resultadoPedido.textContent = 'Pedido ' + intento.idPedido + ' registrado. Método seleccionado: ' + intento.metodo + '.';
+            if (!carritoLimpio) resultadoPedido.textContent += ' No pudimos vaciar el carrito. Revisa su contenido antes de volver a comprar.';
+            formPago.querySelectorAll('input, select, button').forEach(campo => { campo.disabled = true; });
+            metodosPago.forEach(boton => { boton.disabled = true; });
+            if (carritoLimpio) window.setTimeout(() => { window.location.href = 'inicio.html'; }, 3000);
         } catch (error) {
-            botonPagar.disabled = false;
-            resultado.textContent = error.message || "No se pudo registrar el pedido.";
+            const pendiente = intentoPedido && intentoPedido.idPedido;
+            resultadoPedido.textContent = (pendiente ? 'El pedido ' + pendiente + ' está pendiente de completar. ' : '') + error.message;
+        } finally {
+            enviandoPedido = false;
+            if (!pedidoFinalizado) botonPagar.disabled = false;
         }
     });
 
