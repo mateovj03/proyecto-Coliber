@@ -123,3 +123,9 @@
 .unete-abierto .n8n-chat {
     visibility: hidden;
 }
+
+/* Cierra la ventana al hacer clic fuera del chatbot */
+.n8n-chat.chatbot-cerrado .chat-window,
+.n8n-chat.chatbot-cerrado .chat-window-wrapper {
+    display: none !important;
+}

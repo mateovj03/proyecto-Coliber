@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
 
             try {
-                await window.ColiberApi.registrar({
+                const respuesta = await window.ColiberApi.registrar({
                     nombre: nombre.value.trim(),
                     correo: correo.value.trim(),
                     contrasena: password.value
@@ -141,6 +141,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 localStorage.setItem("usuarioNombre", nombre.value.trim());
                 localStorage.setItem("usuarioCorreo", correo.value.trim());
                 localStorage.setItem("usuarioTelefono", telefono.value.trim());
+                if (respuesta?.token) {
+                    localStorage.setItem("coliber-token", respuesta.token);
+                }
+                if (respuesta?.usuario) {
+                    localStorage.setItem("usuarioNombre", respuesta.usuario.nombre || nombre.value.trim());
+                    localStorage.setItem("usuarioCorreo", respuesta.usuario.correo || correo.value.trim());
+                    localStorage.setItem("usuarioTelefono", respuesta.usuario.telefono || telefono.value.trim());
+                    localStorage.setItem("usuarioRol", respuesta.usuario.rol || "");
+                    localStorage.setItem("usuarioUID", respuesta.usuario.id || respuesta.usuario.uid || respuesta.usuario.correo || correo.value.trim());
+                }
             } catch (error) {
                 mensajeRegistro.classList.add("text-danger");
                 if (error.name === "QuotaExceededError") {
@@ -151,7 +161,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            alert("Registro exitoso, Bienvenido a Coliber");
+            if (typeof window.actualizarUsuarioNav === "function") {
+                window.actualizarUsuarioNav();
+            }
+            if (typeof window.aplicarEstadoComunidad === "function") {
+                window.aplicarEstadoComunidad();
+            }
+
             formularioRegistro.reset();
             [nombre, correo, telefono, password, confirmarPassword].forEach((campo) => {
                 campo.classList.remove("is-invalid");

@@ -244,6 +244,10 @@ document.addEventListener("DOMContentLoaded", () => {
         metodosPago.forEach((boton) => {
             boton.disabled = true;
         });
+
+        window.setTimeout(() => {
+            window.location.href = "inicio.html";
+        }, 3000);
     });
 
     cargarDepartamentos();

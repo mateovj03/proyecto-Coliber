@@ -166,13 +166,13 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("usuarioCorreo", respuesta.usuario.correo);
         localStorage.setItem("usuarioTelefono", respuesta.usuario.telefono || "");
         localStorage.setItem("usuarioRol", respuesta.usuario.rol);
+        localStorage.setItem("usuarioUID", respuesta.usuario.id || respuesta.usuario.uid || respuesta.usuario.correo);
         window.actualizarUsuarioNav();
         if (typeof window.aplicarEstadoComunidad === "function") {
             window.aplicarEstadoComunidad();
         }
         mensajeLogin.textContent = "";
         formularioLogin.reset();
-        alert("Inicio de sesión exitoso.");
 
         const offcanvasUnete = document.getElementById("offcanvasUnete");
         if (offcanvasUnete && window.bootstrap) {

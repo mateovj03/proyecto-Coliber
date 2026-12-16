@@ -2669,6 +2669,11 @@ section h2 {
     cursor: pointer;
 }
 
+.acciones-post .like-activo {
+    background: #ffe0e6;
+    color: #b82e4b;
+}
+
 /* Panel Derecho*/
 
 .panel-derecho {
