@@ -93,12 +93,22 @@
                 libros = await solicitud('/api/libros');
             }
             if (!Array.isArray(libros)) throw new Error('No se pudo consultar los libros del carrito.');
-            const porId = new Map(libros.map(libro => [String(libro.id), libro]));
-            return detalles.map(detalle => {
-                const libro = porId.get(String(detalle.idLibro));
-                if (!libro) throw new Error(`El libro ${detalle.idLibro} del carrito ya no está disponible.`);
-                return { id: libro.id, nombre: libro.nombre, autor: libro.autor, precio: Number(libro.precio),
-                    foto: libro.imagen || libro.foto || '', cantidad: Number(detalle.cantidad) };
+            const librosPorId = new Map(libros.map((libro) => [String(libro.id), libro]));
+
+            return detalles.map((detalle) => {
+                const libro = librosPorId.get(String(detalle.idLibro));
+                if (!libro) {
+                    throw new Error(`El libro ${detalle.idLibro} del carrito ya no está disponible.`);
+                }
+
+                return {
+                    id: libro.id,
+                    nombre: libro.nombre,
+                    autor: libro.autor,
+                    precio: Number(libro.precio),
+                    foto: libro.imagen || libro.foto || libro.portada || '',
+                    cantidad: Number(detalle.cantidad)
+                };
             });
         },
         agregarAlCarrito(idUsuario, idLibro, cantidad) {

@@ -84,6 +84,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     </button>
                 </div>
             `;
+            const imagenPortada = fila.querySelector("img.resumen-item-imagen");
+            if (imagenPortada) {
+                imagenPortada.addEventListener("error", () => {
+                    const marcador = document.createElement("div");
+                    marcador.className = "resumen-item-imagen resumen-item-sin-imagen";
+                    marcador.setAttribute("aria-label", "Portada no disponible");
+                    marcador.innerHTML = '<i class="bi bi-book" aria-hidden="true"></i>';
+                    imagenPortada.replaceWith(marcador);
+                }, { once: true });
+            }
             listaProductos.appendChild(fila);
         });
 
@@ -137,6 +147,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     window.addEventListener('coliber:carrito-actualizado', mostrarResumen);
+
+    window.addEventListener("coliber:sesion-iniciada", () => {
+        window.ColiberCarritoDatos.sincronizar().catch((error) => {
+            console.error("No se pudo cargar el carrito de la cuenta:", error);
+            alert(error.message || "No se pudo cargar el carrito de la cuenta.");
+        });
+    });
 
     mostrarResumen();
     window.ColiberCarritoDatos.sincronizar().catch((error) => {
