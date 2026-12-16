@@ -68,6 +68,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (panelCuenta) panelCuenta.addEventListener('hidden.bs.offcanvas', () => datos.sincronizar().catch(error => alert(error.message)));
     window.ColiberCarrito = { actualizar: renderizarCarrito, agregar: (libro, cantidad) => datos.agregar(libro.id, cantidad) };
     window.addEventListener('coliber:carrito-actualizado', renderizarCarrito);
+    window.addEventListener('coliber:sesion-iniciada', () => {
+        datos.sincronizar().catch(error => {
+            console.error('No se pudo cargar el carrito de la cuenta:', error);
+            alert(error.message || 'No se pudo cargar el carrito de la cuenta.');
+        });
+    });
     renderizarCarrito();
     datos.sincronizar().catch(error => { console.error('No se pudo cargar el carrito:', error); alert(error.message); });
 });

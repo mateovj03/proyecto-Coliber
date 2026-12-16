@@ -173,6 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof window.aplicarEstadoComunidad === "function") {
             window.aplicarEstadoComunidad();
         }
+        window.dispatchEvent(new Event("coliber:sesion-iniciada"));
         mensajeLogin.textContent = "";
         formularioLogin.reset();
 
