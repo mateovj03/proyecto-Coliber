@@ -130,7 +130,7 @@ async function agregarDetalleAlCarrito(comprarAhora) {
     botonComprarDetalle.disabled = true;
     botonComprarAhora.disabled = true;
     try {
-        libroActual = await window.ColiberCarritoDatos.agregar(libroActual.id, cantidad);
+        libroActual = await window.ColiberCarritoDatos.agregar(libroActual, cantidad);
         if (comprarAhora) {
             window.location.href = 'resumenCompra.html';
             return;

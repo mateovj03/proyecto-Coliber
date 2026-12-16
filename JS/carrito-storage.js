@@ -57,20 +57,47 @@
     function sincronizar() {
         return encolar((cuenta, destino) => cuenta ? leerServidor(cuenta, destino) : leer());
     }
-    function agregar(id, unidades = 1) {
+    function actualizarItem(carrito, libro, cantidad) {
+        const datos = {
+            id: Number(libro.id),
+            nombre: libro.nombre,
+            precio: Number(libro.precio),
+            foto: libro.foto || libro.imagen || '',
+            cantidad
+        };
+        const existente = carrito.find(item => String(item.id) === String(datos.id));
+        if (existente) Object.assign(existente, datos);
+        else carrito.push(datos);
+        return carrito;
+    }
+    function agregar(libroOId, unidades = 1) {
         return encolar(async (cuenta, destino) => {
             if (!Number.isSafeInteger(unidades) || unidades < 1) throw new Error('Selecciona una cantidad válida.');
-            const libro = await window.ColiberLibros.buscar(id);
-            const carrito = cuenta ? await leerServidor(cuenta, destino) : leer();
+            const libro = typeof libroOId === 'object'
+                ? libroOId
+                : await window.ColiberLibros.buscar(libroOId);
+            const carrito = leer();
             const item = carrito.find(item => String(item.id) === String(libro.id));
             const total = (item ? item.cantidad : 0) + unidades;
-            if (total > libro.stock) throw new Error('No hay suficientes unidades disponibles para esa cantidad.');
+            if (Number.isFinite(Number(libro.stock)) && total > Number(libro.stock)) {
+                throw new Error('No hay suficientes unidades disponibles para esa cantidad.');
+            }
             if (cuenta) {
-                await operarServidor(cuenta, destino, () => window.ColiberApi.agregarAlCarrito(cuenta.idUsuario, libro.id, unidades));
+                let detalle;
+                try {
+                    detalle = await window.ColiberApi.agregarAlCarrito(cuenta.idUsuario, libro.id, unidades);
+                } catch (error) {
+                    try { await leerServidor(cuenta, destino); } catch {}
+                    throw error;
+                }
+                const cantidadConfirmada = Number(detalle?.cantidad);
+                const carritoActualizado = actualizarItem(leer(), libro,
+                    Number.isSafeInteger(cantidadConfirmada) && cantidadConfirmada > 0
+                        ? cantidadConfirmada
+                        : total);
+                publicar(carritoActualizado, destino);
             } else {
-                const datos = { id: libro.id, nombre: libro.nombre, precio: libro.precio, foto: libro.foto, cantidad: total };
-                if (item) Object.assign(item, datos); else carrito.push(datos);
-                publicar(carrito, destino);
+                publicar(actualizarItem(carrito, libro, total), destino);
             }
             return libro;
         });

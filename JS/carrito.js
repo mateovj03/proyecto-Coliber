@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkout = document.getElementById('checkout-btn');
     const precio = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
     if (panel) {
-        panel.addEventListener('show.bs.offcanvas', () => { document.body.classList.add('carrito-abierto'); datos.sincronizar().catch(error => alert(error.message)); });
+        panel.addEventListener('show.bs.offcanvas', () => document.body.classList.add('carrito-abierto'));
         panel.addEventListener('hidden.bs.offcanvas', () => document.body.classList.remove('carrito-abierto'));
     }
     function renderizarCarrito() {
@@ -64,9 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!datos.leer().length) { alert('Tu carrito está vacío.'); return; }
         window.location.href = '../../HTML/vistaClientes/resumenCompra.html';
     });
-    const panelCuenta = document.getElementById('offcanvasUnete');
-    if (panelCuenta) panelCuenta.addEventListener('hidden.bs.offcanvas', () => datos.sincronizar().catch(error => alert(error.message)));
-    window.ColiberCarrito = { actualizar: renderizarCarrito, agregar: (libro, cantidad) => datos.agregar(libro.id, cantidad) };
+    window.ColiberCarrito = { actualizar: renderizarCarrito, agregar: (libro, cantidad) => datos.agregar(libro, cantidad) };
     window.addEventListener('coliber:carrito-actualizado', renderizarCarrito);
     window.addEventListener('coliber:sesion-iniciada', () => {
         datos.sincronizar().catch(error => {
