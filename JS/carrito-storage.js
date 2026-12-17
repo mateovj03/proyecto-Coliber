@@ -103,20 +103,41 @@
         });
     }
     function cambiarCantidad(id, cambio) {
-        if (cambio === 1) return agregar(id, 1);
+        if (cambio === 1) {
+            const item = sesion() && leer().find(item => String(item.id) === String(id));
+            return agregar(item || id, 1);
+        }
         return encolar(async (cuenta, destino) => {
-            const carrito = cuenta ? await leerServidor(cuenta, destino) : leer();
-            const item = carrito.find(item => String(item.id) === String(id));
+            let carrito = leer();
+            let item = carrito.find(item => String(item.id) === String(id));
+            if (!item && cuenta) {
+                carrito = await leerServidor(cuenta, destino);
+                item = carrito.find(item => String(item.id) === String(id));
+            }
             if (!item) return;
             const nueva = item.cantidad - 1;
             if (cuenta) {
-                await operarServidor(cuenta, destino, () => nueva > 0
-                    ? window.ColiberApi.actualizarCantidadCarrito(cuenta.idUsuario, id, nueva)
-                    : window.ColiberApi.eliminarDelCarrito(cuenta.idUsuario, id));
-            } else {
+                try {
+                    if (nueva > 0) {
+                        const detalle = await window.ColiberApi.actualizarCantidadCarrito(cuenta.idUsuario, id, nueva);
+                        const cantidadConfirmada = Number(detalle?.cantidad);
+                        item.cantidad = Number.isSafeInteger(cantidadConfirmada) && cantidadConfirmada > 0
+                            ? cantidadConfirmada
+                            : nueva;
+                    } else {
+                        await window.ColiberApi.eliminarDelCarrito(cuenta.idUsuario, id);
+                        carrito = carrito.filter(item => String(item.id) !== String(id));
+                    }
+                } catch (error) {
+                    try { await leerServidor(cuenta, destino); } catch {}
+                    throw error;
+                }
+            } else if (nueva > 0) {
                 item.cantidad = nueva;
-                publicar(carrito.filter(item => item.cantidad > 0), destino);
+            } else {
+                carrito = carrito.filter(item => String(item.id) !== String(id));
             }
+            publicar(carrito, destino);
         });
     }
     function eliminar(id) {
@@ -127,8 +148,15 @@
     }
     function vaciar() {
         return encolar(async (cuenta, destino) => {
-            if (cuenta) await operarServidor(cuenta, destino, () => window.ColiberApi.vaciarCarrito(cuenta.idUsuario));
-            else publicar([], destino);
+            if (cuenta) {
+                try {
+                    await window.ColiberApi.vaciarCarrito(cuenta.idUsuario);
+                } catch (error) {
+                    try { await leerServidor(cuenta, destino); } catch {}
+                    throw error;
+                }
+            }
+            publicar([], destino);
         });
     }
     window.ColiberCarritoDatos = { get clave() { return clave(); }, leer, cantidad, sincronizar, agregar, cambiarCantidad, eliminar, vaciar };
