@@ -120,13 +120,8 @@
         eliminarDelCarrito(idUsuario, idLibro) {
             return solicitud(`/api/carrito?${parametros(idUsuario, idLibro)}`, { method: 'DELETE' });
         },
-        async vaciarCarrito(idUsuario) {
-            const detalles = await detallesCarrito(idUsuario);
-            // El DELETE publicado requiere idUsuario E idLibro; no hay borrado masivo.
-            for (const detalle of detalles) {
-                try { await this.eliminarDelCarrito(idUsuario, detalle.idLibro); }
-                catch (error) { if (error.estado !== 404) throw error; }
-            }
+        vaciarCarrito(idUsuario) {
+            return solicitud(`/api/carrito?${parametros(idUsuario)}`, { method: 'DELETE' });
         }
     };
 })();
